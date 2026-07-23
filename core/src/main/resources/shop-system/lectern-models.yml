@@ -1,0 +1,65 @@
+# =========================================================================
+#  Lectern display models (block-display.com / BDEngine)
+# =========================================================================
+# Players pick one of these from the lectern admin panel (SHIFT-right-click the
+# lectern as the owner). The model is a decorative block-display shown on the
+# lectern. Models are rendered ON DEMAND: they only spawn while a player is
+# within "model-render-distance" (config.yml) and despawn again when everyone
+# leaves, so they never sit in the world lagging the server or leaking entities.
+# The summon is dispatched silently, so nothing is printed to console.
+#
+# How to add a model:
+#   1. Build it on https://block-display.com (or BDEngine).
+#   2. Export it as a /summon command ("Copy as /summon command"), OR open the
+#      exported datapack's  data/<ns>/function/_/create.mcfunction  and copy the
+#      line that starts with  summon block_display ... {Passengers:[ ... ]}
+#   3. Paste that WHOLE command as a "summon:" value (wrapped in single quotes).
+#
+# Notes:
+#   - Do NOT put a root-level Tags:[...] in the command; the plugin adds its own.
+#   - The command's leading ~x ~y ~z is ignored: the plugin always spawns the model
+#     centred on the lectern block and, for single-command models, rotates it to the
+#     lectern's facing automatically (owners also get a "Rotate Model" button).
+#   - Needs Minecraft 1.19.4+ (block_display). On older servers it does nothing.
+#
+# SCALE:
+#   "scale" below is a uniform size multiplier applied to EVERY model
+#   (1.0 = as authored, 0.5 = half, 2.0 = double). Any model may override it with
+#   its own "scale:" line. Only the transformation:[...] matrix form is scaled.
+scale: 1.0
+#
+# -------------------------------------------------------------------------
+# TWO WAYS TO DEFINE "summon":
+#
+# (A) One command for all directions  ->  the plugin rotates it in code to match
+#     the lectern's facing. Set "facing:" to the direction the model was BUILT to
+#     face so the auto-alignment is exact. Owners get a "Rotate Model" button too.
+#
+# (B) A separate command per facing  ->  RECOMMENDED for perfect alignment. The
+#     plugin does NOT rotate anything; it just spawns the command that matches the
+#     lectern's own facing exactly as you authored it. Author each direction in
+#     block-display (rotate the whole build) and paste them here. Any missing
+#     direction falls back to "default" (or the first one given). No rotation
+#     button is shown for per-facing models.
+# -------------------------------------------------------------------------
+models:
+
+  # (A) Single-command example: lectern + a small floating sea lantern.
+  beacon:
+    name: "&bGlowing Lectern"
+    icon: SEA_LANTERN
+    facing: north          # direction this model was authored to face
+    # scale: 1.0           # optional per-model size override (defaults to the global scale)
+    summon: 'summon block_display ~ ~ ~ {Passengers:[{id:"minecraft:block_display",block_state:{Name:"minecraft:lectern",Properties:{facing:"north"}},transformation:[1f,0f,0f,0f,0f,1f,0f,0f,0f,0f,1f,0f,0f,0f,0f,1f]},{id:"minecraft:block_display",block_state:{Name:"minecraft:sea_lantern"},transformation:[0.35f,0f,0f,0.325f,0f,0.35f,0f,1.15f,0f,0f,0.35f,0.325f,0f,0f,0f,1f]}]}'
+
+  # (B) Per-facing example — paste your north / south / east / west builds here.
+  #     Fill in the commands you generate for each direction. Delete the ones you
+  #     don't need; "default" is used for any facing you leave out.
+  # altar:
+  #   name: "&dPale Altar"
+  #   icon: LECTERN
+  #   summon:
+  #     north: 'summon block_display ~ ~ ~ {Passengers:[ ... north build ... ]}'
+  #     south: 'summon block_display ~ ~ ~ {Passengers:[ ... south build ... ]}'
+  #     east:  'summon block_display ~ ~ ~ {Passengers:[ ... east build ... ]}'
+  #     west:  'summon block_display ~ ~ ~ {Passengers:[ ... west build ... ]}'

@@ -1,0 +1,103 @@
+name: EzChestShop2
+version: ${project.version}
+main: me.deadlight.ezchestshop.EzChestShop
+api-version: 1.16
+folia-supported: true
+softdepend:
+  - Vault
+  - WildChests
+  - WorldGuard
+  - Slimefun #in case just to load after the Slimefun
+  - Multiverse-Core #preventing null worlds
+  - CMI
+  - PlaceholderAPI
+  - Towny
+  - AdvancedRegionMarket
+author: Calix
+authors: [Calix]
+description: ${project.description}
+website: https://github.com/mohammadhadimohammadi2007-dot/EzChestShop2
+commands:
+  ecs:
+    description: create or delete a shop
+    aliases:
+      - cs
+      - cshop
+      - chestshop
+      - ezchestshop
+  ecsadmin:
+    description: commands designed for admins to moderate
+  checkprofits:
+    description: Check all your shop profits that you made offline!
+    aliases:
+      - cp
+  shop:
+    description: Open the shop browser (global shop system)
+    aliases:
+      - shops
+      - market
+
+permissions:
+  # ---- Staff / admin ----------------------------------------------------
+  ecs.admin:
+    description: Full access to every EzChestShop2 admin function.
+    default: op
+    children:
+      ecs.admin.create: true
+      ecs.admin.remove: true
+      ecs.admin.reload: true
+      ecs.admin.transfer: true
+      ecs.admin.clear: true
+      ecs.admin.view: true
+  ecs.admin.create:
+    description: Create shops for other players via /ecsadmin.
+    default: op
+  ecs.admin.remove:
+    description: Remove any shop via /ecsadmin.
+    default: op
+  ecs.admin.reload:
+    description: Reload the plugin config.
+    default: op
+  ecs.admin.transfer:
+    description: Transfer ownership of any shop.
+    default: op
+  ecs.admin.clear:
+    description: Clear / clean up shops (e.g. empty shops).
+    default: op
+  ecs.admin.view:
+    description: View any shop's owner GUI without owning it.
+    default: op
+  ecs.checkprofits:
+    description: Use /checkprofits to collect offline shop profits.
+    default: true
+
+  # ---- Shop browser (/shop) ---------------------------------------------
+  ecs.shop.use:
+    description: Open the /shop global browser.
+    default: true
+  ecs.shop.teleport:
+    description: Teleport to a shop from the browser / lectern finder.
+    default: true
+  ecs.shop.remotebuy:
+    description: Buy remotely from the browser without walking to the shop.
+    default: true
+
+  # ---- Lectern shop-finder & admin panel --------------------------------
+  ecs.lectern.panel:
+    description: Open the admin panel on your OWN shop lectern (shift-right-click).
+    default: true
+  ecs.lectern.admin:
+    description: Open the admin panel on ANY player's shop lectern (staff).
+    default: op
+  ecs.lectern.refill:
+    description: Use the "Refill all shops" button in the lectern panel.
+    default: true
+  ecs.lectern.admins:
+    description: Manage co-admins from the lectern panel.
+    default: true
+  ecs.lectern.glow:
+    description: Choose a colored glow for the lectern (rank perk).
+    default: false
+  ecs.lectern.models:
+    description: Choose / rotate a decorative display model on the lectern (rank perk).
+    default: false

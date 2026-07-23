@@ -1,0 +1,27 @@
+# =========================================================================
+#  /shop browser — main menu & shop-system settings
+# =========================================================================
+# Turn the whole system on/off here. When enabled, /shop opens this menu.
+enabled: true
+
+# Main menu appearance
+title: "#FFD24A&lꜱʜᴏᴘ"
+rows: 6
+border-material: YELLOW_STAINED_GLASS_PANE
+
+# Fee charged for buying remotely (from the /shop menu instead of at the chest).
+remote-purchase:
+  # "percent" = fee is a percentage of the item price.
+  # "flat"    = a fixed amount added per purchase.
+  fee-mode: percent
+  fee-percent: 5.0
+  fee-flat: 10.0
+  # Where the collected fee goes. Empty = removed from the economy (sink).
+  # Otherwise a player name or UUID to deposit it into. (Ignored when use-xp is on.)
+  fee-account: ""
+
+# Teleport-to-shop button in the per-shop menu.
+teleport:
+  enabled: true
+  # Permission required to teleport. Leave empty to allow everyone.
+  permission: "ecs.shop.teleport"

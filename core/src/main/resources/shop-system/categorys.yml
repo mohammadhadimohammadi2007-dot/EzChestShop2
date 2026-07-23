@@ -1,0 +1,113 @@
+# =========================================================================
+#  Categories shown in the /shop main menu.
+# =========================================================================
+# Each entry:
+#   name        -> display name (color codes with &)
+#   icon        -> Material used as the menu button
+#   slot        -> slot in the main menu (0 .. rows*9-1)
+#   items-file  -> file in this folder listing the materials of this category
+#
+# To add a new category: add an entry here and create its items file
+# (an "items:" list), then /ecs reload. Materials that don't exist on your
+# Minecraft version are simply ignored.
+categories:
+  building:
+    name: "&e&lBuilding Blocks"
+    icon: BRICKS
+    slot: 10
+    items-file: building.yml
+  natural:
+    name: "&2&lNatural Blocks"
+    icon: GRASS_BLOCK
+    slot: 11
+    items-file: natural.yml
+  wood:
+    name: "&6&lWood"
+    icon: OAK_LOG
+    slot: 12
+    items-file: wood.yml
+  ores:
+    name: "&b&lOres & Minerals"
+    icon: DIAMOND
+    slot: 13
+    items-file: ores.yml
+  redstone:
+    name: "&c&lRedstone"
+    icon: REDSTONE
+    slot: 14
+    items-file: redstone.yml
+  farming:
+    name: "&a&lFood & Farming"
+    icon: WHEAT
+    slot: 15
+    items-file: farming.yml
+  combat:
+    name: "&4&lCombat"
+    icon: DIAMOND_SWORD
+    slot: 16
+    items-file: combat.yml
+  tools:
+    name: "&3&lTools"
+    icon: DIAMOND_PICKAXE
+    slot: 19
+    items-file: tools.yml
+  decoration:
+    name: "&d&lDecoration"
+    icon: PAINTING
+    slot: 20
+    items-file: decoration.yml
+  dyes:
+    name: "&5&lDyes & Wool"
+    icon: PINK_DYE
+    slot: 21
+    items-file: dyes.yml
+  nature:
+    name: "&a&lNature & Plants"
+    icon: OAK_SAPLING
+    slot: 22
+    items-file: nature.yml
+  mobdrops:
+    name: "&8&lMob Drops"
+    icon: ROTTEN_FLESH
+    slot: 23
+    items-file: mobdrops.yml
+  nether:
+    name: "&c&lNether"
+    icon: NETHERRACK
+    slot: 24
+    items-file: nether.yml
+  end:
+    name: "&e&lThe End"
+    icon: END_STONE
+    slot: 25
+    items-file: end.yml
+  ocean:
+    name: "&9&lOcean & Fishing"
+    icon: HEART_OF_THE_SEA
+    slot: 28
+    items-file: ocean.yml
+  brewing:
+    name: "&5&lBrewing"
+    icon: BREWING_STAND
+    slot: 29
+    items-file: brewing.yml
+  transport:
+    name: "&7&lTransportation"
+    icon: MINECART
+    slot: 30
+    items-file: transport.yml
+  misc:
+    name: "&f&lMiscellaneous"
+    icon: CHEST
+    slot: 31
+    items-file: misc.yml
+  armor:
+    name: "&9&lArmor"
+    icon: DIAMOND_CHESTPLATE
+    slot: 32
+    items-file: armor.yml
+  smithing:
+    name: "&6&lTrims & Upgrades"
+    icon: SMITHING_TABLE
+    slot: 33
+    items-file: smithing.yml

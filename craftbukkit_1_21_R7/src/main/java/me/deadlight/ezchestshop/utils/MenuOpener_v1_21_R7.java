@@ -1,0 +1,73 @@
+package me.deadlight.ezchestshop.utils;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.craftbukkit.v1_21_R7.entity.CraftPlayer;
+import org.bukkit.entity.Player;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+import java.util.Objects;
+
+public class MenuOpener_v1_21_R7 {
+
+    private static Constructor<ClientboundBlockEntityDataPacket> constructor;
+
+    static {
+        try {
+            constructor = ClientboundBlockEntityDataPacket.class.getDeclaredConstructor(
+                    BlockPos.class, BlockEntityType.class, CompoundTag.class);
+            constructor.setAccessible(true);
+        } catch (NoSuchMethodException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void openMenu(SignMenuFactory.Menu menu, Player player) {
+        Objects.requireNonNull(player, "player");
+        if (!player.isOnline()) return;
+
+        Location newLocation = player.getLocation().clone().add(0, 4, 0);
+        menu.setLocation(newLocation);
+        BlockPos position = new BlockPos(newLocation.getBlockX(), newLocation.getBlockY(), newLocation.getBlockZ());
+        player.sendBlockChange(newLocation, Material.OAK_SIGN.createBlockData());
+
+        CompoundTag compound = new CompoundTag();
+        CompoundTag frontText = new CompoundTag();
+        CompoundTag backText = new CompoundTag();
+        ListTag frontMessages = new ListTag();
+        ListTag backMessages = new ListTag();
+
+        for (int line = 0; line < SignMenuFactory.SIGN_LINES; line++) {
+            String text = menu.getText().size() > line
+                    ? String.format(SignMenuFactory.NBT_FORMAT, menu.color(menu.getText().get(line))) : "";
+            frontMessages.add(StringTag.valueOf(text));
+            backMessages.add(StringTag.valueOf(text));
+        }
+
+        frontText.put("messages", frontMessages);
+        backText.put("messages", backMessages);
+        compound.put("front_text", frontText);
+        compound.put("back_text", backText);
+
+        ClientboundBlockEntityDataPacket tileEntityDataPacket = null;
+        try {
+            tileEntityDataPacket = constructor.newInstance(position, BlockEntityType.SIGN, compound);
+        } catch (InstantiationException | InvocationTargetException | IllegalAccessException e) {
+            e.printStackTrace();
+        }
+
+        ServerGamePacketListenerImpl connection = ((CraftPlayer) player).getHandle().connection;
+        connection.send(tileEntityDataPacket);
+        connection.send(new ClientboundOpenSignEditorPacket(position, true));
+        menu.getFactory().getInputs().put(player, menu);
+    }
+}

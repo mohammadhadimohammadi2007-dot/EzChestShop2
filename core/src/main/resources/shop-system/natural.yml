@@ -1,0 +1,29 @@
+# Natural / Earth Blocks
+title: "&2&lNatural Blocks"
+items:
+  - DIRT
+  - COARSE_DIRT
+  - ROOTED_DIRT
+  - GRASS_BLOCK
+  - PODZOL
+  - MYCELIUM
+  - MUD
+  - CLAY
+  - GRAVEL
+  - SAND
+  - RED_SAND
+  - SNOW_BLOCK
+  - SNOWBALL
+  - ICE
+  - PACKED_ICE
+  - BLUE_ICE
+  - MOSS_BLOCK
+  - MOSS_CARPET
+  - DIRT_PATH
+  - FARMLAND
+  - MAGMA_BLOCK
+  - OBSIDIAN
+  - CRYING_OBSIDIAN
+  - POINTED_DRIPSTONE
+  - FLINT
+  - CLAY_BALL

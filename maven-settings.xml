@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0
+          http://maven.apache.org/xsd/settings-1.0.0.xsd">
+
+  <mirrors>
+    <!-- Block dead repos by redirecting to local -->
+    <mirror>
+      <id>block-minebench</id>
+      <mirrorOf>minebench-repo</mirrorOf>
+      <url>file://${user.home}/.m2/repository</url>
+    </mirror>
+    <mirror>
+      <id>block-mattstudios</id>
+      <mirrorOf>repo</mirrorOf>
+      <url>file://${user.home}/.m2/repository</url>
+    </mirror>
+    <mirror>
+      <id>block-alex9849</id>
+      <mirrorOf>alex9849</mirrorOf>
+      <url>file://${user.home}/.m2/repository</url>
+    </mirror>
+  </mirrors>
+
+</settings>
