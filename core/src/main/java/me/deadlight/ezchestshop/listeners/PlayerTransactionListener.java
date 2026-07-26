@@ -29,6 +29,7 @@ public class PlayerTransactionListener implements Listener {
     @EventHandler
     public void onTransaction(PlayerTransactEvent event) {
         logProfits(event);
+        me.deadlight.ezchestshop.utils.PurchaseLogger.log(event);
         sendDiscordWebhook(event);
         if (((TileState)event.getContainerBlock().getState()).getPersistentDataContainer().get(new NamespacedKey(EzChestShop.DATA_NAMESPACE, "msgtoggle"), PersistentDataType.INTEGER) == 1) {
 

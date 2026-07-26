@@ -71,6 +71,12 @@ public final class EzChestShop extends JavaPlugin {
         scheduler = UniversalScheduler.getScheduler(this);
         logConsole("&c[&eEzChestShop&c] &aEnabling EzChestShop - version " + this.getDescription().getVersion());
         saveDefaultConfig();
+        // Drop the human-readable config map next to the config files. Always
+        // refresh it so it stays in sync with the plugin version.
+        try {
+            saveResource("CONFIG-GUIDE.txt", true);
+        } catch (Exception ignored) {
+        }
 
         try {
             Config.checkForConfigYMLupdate();
@@ -321,6 +327,7 @@ public final class EzChestShop extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new BlockPlaceListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerTransactionListener(), this);
         getServer().getPluginManager().registerEvents(new ChatListener(), this);
+        getServer().getPluginManager().registerEvents(new me.deadlight.ezchestshop.listeners.ChatInputListener(), this);
         getServer().getPluginManager().registerEvents(new BlockPistonExtendListener(), this);
         getServer().getPluginManager().registerEvents(new CommandCheckProfits(), this);
         getServer().getPluginManager().registerEvents(new UpdateChecker(), this);

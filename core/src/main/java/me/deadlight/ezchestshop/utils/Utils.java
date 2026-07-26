@@ -919,24 +919,41 @@ public class Utils {
     }
 
     public static String formatNumber(double number, FormatType type) {
-        String result = "Error";
-        DecimalFormat decimalFormat;
+        String pattern;
         switch (type) {
-            case GUI:
-                decimalFormat = new DecimalFormat(Config.display_numberformat_gui);
-                result = decimalFormat.format(number);
-                break;
-            case CHAT:
-                decimalFormat = new DecimalFormat(Config.display_numberformat_chat);
-                result = decimalFormat.format(number);
-                break;
-            case HOLOGRAM:
-                decimalFormat = new DecimalFormat(Config.display_numberformat_holo);
-                result = decimalFormat.format(number);
-                break;
+            case GUI:      pattern = Config.display_numberformat_gui;  break;
+            case CHAT:     pattern = Config.display_numberformat_chat; break;
+            case HOLOGRAM: pattern = Config.display_numberformat_holo; break;
+            default:       pattern = "###,###.##";
+        }
+        String result;
+        // Special tokens (instead of a DecimalFormat pattern):
+        //   compact / short  -> 20,000 becomes "20k", 1,500,000 -> "1.5M"
+        if (pattern != null && (pattern.equalsIgnoreCase("compact") || pattern.equalsIgnoreCase("short"))) {
+            result = compactNumber(number);
+        } else {
+            try {
+                result = new DecimalFormat(pattern == null ? "###,###.##" : pattern).format(number);
+            } catch (IllegalArgumentException badPattern) {
+                result = new DecimalFormat("###,###.##").format(number);
+            }
         }
         EzChestShop.logDebug("Formatted number " + number + " to " + result);
         return result;
+    }
+
+    /** Short-scale compact form: 1.2k, 3.4M, 5.6B, 7.8T. Values under 1000 keep up to 2 decimals. */
+    public static String compactNumber(double number) {
+        double abs = Math.abs(number);
+        String sign = number < 0 ? "-" : "";
+        final String[] units = {"", "k", "M", "B", "T"};
+        int idx = 0;
+        while (abs >= 1000 && idx < units.length - 1) {
+            abs /= 1000.0;
+            idx++;
+        }
+        DecimalFormat df = new DecimalFormat(idx == 0 ? "0.##" : "0.#");
+        return sign + df.format(abs) + units[idx];
     }
 
     public static void sendVersionMessage(Player player) {

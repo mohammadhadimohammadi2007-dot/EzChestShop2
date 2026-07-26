@@ -120,9 +120,13 @@ public final class ShopTransactions {
         double unit = pdc.get(key("sell"), PersistentDataType.DOUBLE);
         Inventory inv = Utils.getBlockInventory(shopLoc.getBlock());
         if (inv == null) return 0;
+        // The OWNER pays for a sell, so the amount is bounded by the owner's balance,
+        // not the selling player's. Passing the player here was the old sell bug that
+        // stopped poorer players from selling into a wealthy owner's shop.
+        OfflinePlayer owner = Bukkit.getOfflinePlayer(UUID.fromString(pdc.get(key("owner"), PersistentDataType.STRING)));
         try {
             return Integer.parseInt(Utils.calculateSellPossibleAmount(
-                    Bukkit.getOfflinePlayer(player.getUniqueId()),
+                    owner,
                     player.getInventory().getStorageContents(),
                     inv.getStorageContents(), unit, item));
         } catch (Exception e) {

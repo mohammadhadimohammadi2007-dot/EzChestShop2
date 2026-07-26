@@ -1,0 +1,85 @@
+##############################################################################
+#                                                                            #
+#                    EzChestShop2  —  CONFIGURATION GUIDE                     #
+#                                                                            #
+#   Read this first. It maps every config file so you always know where to   #
+#   change a setting. Edit files with a plain-text editor and use SPACES,    #
+#   never TABs. After editing, run  /ecs reload  in-game.                    #
+#                                                                            #
+##############################################################################
+
+
+WHERE IS EVERYTHING?  (files inside plugins/EzChestShop2/)
+------------------------------------------------------------------------------
+
+  config.yml
+      The core plugin. Holograms, chest-shop GUI behaviour, shop limits,
+      economy + tax, database, protection, integrations, notifications,
+      lectern-shop-finder, shop-expiry.
+
+  guis.yml
+      The look of the CHEST-shop windows (the menu you get when you click a
+      shop): which buy/sell buttons sit in which slot, the background, logs.
+
+  shopCommands.yml
+      Commands that fire automatically when a player buys/sells at a shop.
+
+  shop-system/            <-- the global  /shop  browser (a separate system)
+      shop.yml            Master on/off, /shop main-menu look, remote-buy fee,
+                          teleport cooldown + warm-up, PlayerWarps linking.
+      categorys.yml       Every category AND the items inside each of them,
+                          all in ONE file (name, icon, slot, title, items).
+      lectern-models.yml  Decorative lectern display models.
+
+  translations/           <-- language files (Locale_EN, Locale_FA, ...)
+      Set the active one with  language:  at the top of config.yml.
+
+  data.db / SQLite files  <-- shop data. Do NOT edit by hand.
+
+
+"I WANT TO CHANGE X — WHICH FILE?"
+------------------------------------------------------------------------------
+
+  Currency name / symbol .................. config.yml   -> economy
+  Tax on buying/selling ................... config.yml   -> economy.tax
+  Max shops a player can make ............. config.yml   -> permissions
+  Hologram text above a shop .............. config.yml   -> shops.hologram
+  Buttons inside a clicked chest shop ..... guis.yml     -> shop-gui
+  Run a command when someone buys ......... shopCommands.yml
+
+  Turn the /shop browser on/off ........... shop-system/shop.yml -> enabled
+  /shop main-menu title / size ............ shop-system/shop.yml -> title / rows
+  Fee for buying from /shop remotely ...... shop-system/shop.yml -> remote-purchase
+  Teleport cooldown / warm-up ............. shop-system/shop.yml -> teleport
+  PlayerWarps link (radius, visits, ...) .. shop-system/shop.yml -> playerwarps
+  Add / edit a /shop category ............. shop-system/categorys.yml
+
+  Change the language ..................... config.yml   -> language
+  Wording of a message .................... translations/<your language>.yml
+
+
+THE  /shop  CATEGORIES  (shop-system/categorys.yml)
+------------------------------------------------------------------------------
+  One file holds every category and its items. A category looks like:
+
+      categories:
+        ores:
+          name: "&b&lOres & Minerals"   # button text in the main menu
+          icon: DIAMOND                  # the button material
+          slot: 13                       # 0 .. rows*9-1
+          title: "&b&lOres & Minerals"   # (optional) listing window title
+          items:                         # which items a shop must sell to
+            - DIAMOND                     # show up under this category
+            - IRON_INGOT
+            - GOLD_INGOT
+
+  Unknown materials are ignored, so the same file works on every MC version.
+
+
+TIPS
+------------------------------------------------------------------------------
+  * TABs break YAML. Use spaces only.
+  * Colour codes use &  (e.g. &a green, &l bold). Hex works too: #FFD24A .
+  * Always  /ecs reload  after editing, or restart the server.
+  * Need help / found a bug?  https://discord.gg/rSfsqgCqBZ
+##############################################################################

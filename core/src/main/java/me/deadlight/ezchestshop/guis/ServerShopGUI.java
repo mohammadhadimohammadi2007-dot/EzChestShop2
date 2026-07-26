@@ -10,6 +10,7 @@ import me.deadlight.ezchestshop.data.ShopContainer;
 import me.deadlight.ezchestshop.EzChestShop;
 import me.deadlight.ezchestshop.utils.objects.EzShop;
 import me.deadlight.ezchestshop.utils.SignMenuFactory;
+import me.deadlight.ezchestshop.utils.ChatInput;
 import me.deadlight.ezchestshop.utils.Utils;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -86,7 +87,9 @@ public class ServerShopGUI {
                 String amountString = key.split("-")[1];
                 int amount = 1;
                 if (amountString.equals("all")) {
-                    amount = Integer.parseInt(Utils.calculateSellPossibleAmount(Bukkit.getOfflinePlayer(player.getUniqueId()), player.getInventory().getStorageContents(), Utils.getBlockInventory(containerBlock).getStorageContents(), sellPrice, mainitem));
+                    // Server shops have infinite money, so pass null (unbounded) instead of the
+                    // selling player, which previously capped the sell amount by the player's own balance.
+                    amount = Integer.parseInt(Utils.calculateSellPossibleAmount(null, player.getInventory().getStorageContents(), Utils.getBlockInventory(containerBlock).getStorageContents(), sellPrice, mainitem));
                 } else if (amountString.equals("maxStackSize")) {
                     amount = mainitem.getMaxStackSize();
                     container.getItem(key).setAmount(amount);
@@ -171,96 +174,58 @@ public class ServerShopGUI {
             }
         }
 
-        if (container.hasItem("custom-buy-sell")) {
+        if (container.hasItem("custom-buy-sell") && Config.settings_custom_amout_transactions) {
             List<String> possibleCounts = Utils.calculatePossibleAmount(Bukkit.getOfflinePlayer(player.getUniqueId()), null, player.getInventory().getStorageContents(), null, buyPrice, sellPrice, mainitem);
             ContainerGuiItem customBuySellItemStack = container.getItem("custom-buy-sell").setName(lm.customAmountSignTitle())
                     .setLore(lm.customAmountSignLore(possibleCounts.get(0), possibleCounts.get(1)));
 
+            // Server shops have infinite stock, so we keep the server buy/sell path
+            // and just ask the amount in chat (the old fake-sign input broke on new MC).
             GuiItem guiSignItem = new GuiItem(customBuySellItemStack.getItem(), event -> {
                 event.setCancelled(true);
                 if (event.isRightClick()) {
-                    //buy
                     if (disabledBuy) {
                         player.sendMessage(lm.disabledBuyingMessage());
                         return;
                     }
-                    player.closeInventory();
                     player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
-                    SignMenuFactory signMenuFactory = new SignMenuFactory(EzChestShop.getPlugin());
-                    SignMenuFactory.Menu menu = signMenuFactory.newMenu(lm.signEditorGuiBuy(possibleCounts.get(0)))
-                            .reopenIfFail(false).response((thatplayer, strings) -> {
-                                try {
-                                    if (strings[0].equalsIgnoreCase("")) {
-                                        return false;
-                                    }
-                                    if (Utils.isInteger(strings[0])) {
-                                        int amount = Integer.parseInt(strings[0]);
-                                        if (!Utils.amountCheck(amount)) {
-                                            player.sendMessage(lm.unsupportedInteger());
-                                            return false;
-                                        }
-                                        EzChestShop.getScheduler().scheduleSyncDelayedTask(() -> ShopContainer.buyServerItem(containerBlock, buyPrice * amount, amount, thatplayer, mainitem, data));
-                                    } else {
-                                        thatplayer.sendMessage(lm.wrongInput());
-                                    }
-
-                                } catch (Exception e) {
-                                    return false;
-                                }
-                                return true;
-                            });
-                    menu.open(player);
-                    player.sendMessage(lm.enterTheAmount());
-
-
+                    promptServerAmount(player, "&aEnter the amount to buy:", amount ->
+                            ShopContainer.buyServerItem(containerBlock, buyPrice * amount, amount, player, mainitem, data));
                 } else if (event.isLeftClick()) {
-                    //sell
                     if (disabledSell) {
                         player.sendMessage(lm.disabledSellingMessage());
                         return;
                     }
-                    player.closeInventory();
                     player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
-                    SignMenuFactory signMenuFactory = new SignMenuFactory(EzChestShop.getPlugin());
-                    SignMenuFactory.Menu menu = signMenuFactory.newMenu(lm.signEditorGuiSell(possibleCounts.get(1)))
-                            .reopenIfFail(false).response((thatplayer, strings) -> {
-                                try {
-                                    if (strings[0].equalsIgnoreCase("")) {
-                                        return false;
-                                    }
-                                    if (Utils.isInteger(strings[0])) {
-                                        int amount = Integer.parseInt(strings[0]);
-                                        if (!Utils.amountCheck(amount)) {
-                                            player.sendMessage(lm.unsupportedInteger());
-                                            return false;
-                                        }
-                                        EzChestShop.getScheduler().scheduleSyncDelayedTask(() -> ShopContainer.sellServerItem(containerBlock, sellPrice * amount, amount, mainitem, thatplayer, data));
-                                    } else {
-                                        thatplayer.sendMessage(lm.wrongInput());
-                                    }
-
-                                } catch (Exception e) {
-                                    return false;
-                                }
-                                return true;
-                            });
-                    menu.open(player);
-                    player.sendMessage(lm.enterTheAmount());
-
-
+                    promptServerAmount(player, "&6Enter the amount to sell:", amount ->
+                            ShopContainer.sellServerItem(containerBlock, sellPrice * amount, amount, mainitem, player, data));
                 }
             });
-
-            if (Config.settings_custom_amout_transactions) {
-                //sign item
-                Utils.addItemIfEnoughSlots(gui, customBuySellItemStack.getSlot(), guiSignItem);
-            }
+            Utils.addItemIfEnoughSlots(gui, customBuySellItemStack.getSlot(), guiSignItem);
         }
 
 
         gui.open(player);
 
 
+    }
+
+    /** Ask (in chat) for a positive integer amount, validate it, then run the action. */
+    static void promptServerAmount(Player player, String prompt, java.util.function.IntConsumer action) {
+        LanguageManager lm = new LanguageManager();
+        ChatInput.request(player, prompt, input -> {
+            if (!player.isOnline()) return;
+            if (!Utils.isInteger(input)) {
+                player.sendMessage(lm.wrongInput());
+                return;
+            }
+            int amount = Integer.parseInt(input);
+            if (!Utils.amountCheck(amount)) {
+                player.sendMessage(lm.unsupportedInteger());
+                return;
+            }
+            action.accept(amount);
+        });
     }
 
 

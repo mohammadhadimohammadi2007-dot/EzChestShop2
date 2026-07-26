@@ -1,6 +1,24 @@
-# EzChestShop plugin configuration
-# Before starting to config, please note that any usage of TABs in the config file may break the plugin so avoid using tabs and use space.
-# If you need help/found a bug, please join our Discord: https://discord.gg/rSfsqgCqBZ
+# ##########################################################################
+#  EzChestShop2 — MAIN CONFIG  (config.yml)
+# ##########################################################################
+#  New here? Open  CONFIG-GUIDE.txt  in this same folder — it lists EVERY
+#  config file and tells you which one to edit for what.
+#
+#  THIS FILE controls the core plugin. Sections below (in order):
+#    shops ........... holograms, GUI behaviour, per-shop settings & limits
+#    economy ......... currency, tax
+#    commands ........ command toggles / aliases
+#    permissions ..... permission-gated limits
+#    tasks ........... periodic save / cleanup timers
+#    database ........ SQLite / MySQL / MongoDB storage
+#    integration ..... WorldGuard, Towny, etc.
+#    protection ...... shop anti-grief
+#    lectern-shop-finder / shop-expiry / notification
+#
+#  It does NOT control the /shop browser — that lives in shop-system/ .
+#
+#  Tabs break YAML: use spaces only. Help: https://discord.gg/rSfsqgCqBZ
+# ##########################################################################
 language: Locale_EN
 shops:
   hologram:
@@ -61,7 +79,13 @@ shops:
     barrels: true
     shulkers: false
   display:
-    # define how the plugin should format displayed numbers, use: https://docs.oracle.com/en/java/javase/14/docs/api/java.base/java/text/DecimalFormat.html
+    # How the plugin formats displayed numbers (prices, totals).
+    # Use a Java DecimalFormat pattern, e.g.
+    #   "###,###.##" -> 20,000       (grouped with commas, up to 2 decimals)
+    #   "#"          -> 20000        (plain, no grouping)
+    # OR the special word  compact  (a.k.a. short) for 20k / 1.5M / 3.4B style:
+    #   compact      -> 20k
+    # https://docs.oracle.com/en/java/javase/14/docs/api/java.base/java/text/DecimalFormat.html
     number-format:
       gui: "###,###.##"
       chat: "###,###.##"
@@ -78,6 +102,10 @@ shops:
     zero-price-equals-disabled: true
     # If set to true, this setting will require players to use a buy price that is greater than the sell price.
     buy-greater-than-sell: true
+    # Maximum price a player may set on a shop, for buy and sell separately.
+    # 0 = no limit. Applies both when creating a shop and when editing its price.
+    max-buy-price: 0
+    max-sell-price: 0
     # If set to true Shulker shops will be given some Lore when mined (Set inside the language files)
     add-shulkershop-lore: true
     # Toggle if custom amount buying or selling should be enabled.
@@ -218,6 +246,15 @@ shop-expiry:
     ecs.expiry.vip: 14
     ecs.expiry.mvp: 30
     ecs.expiry.elite: 60
+
+# Purchase logging — record who bought/sold what.
+# File logs go to  plugins/EzChestShop2/logs/transactions-YYYY-MM-DD.log
+# View recent activity in-game with  /ecsadmin logs  (needs ecs.admin.logs).
+logging:
+  purchases:
+    enabled: true
+    to-file: true
+    to-console: false
 
 notification:
   #Notify users when their shop is empty on join

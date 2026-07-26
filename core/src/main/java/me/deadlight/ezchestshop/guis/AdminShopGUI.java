@@ -89,7 +89,8 @@ public class AdminShopGUI {
                 String amountString = key.split("-")[1];
                 int amount = 1;
                 if (amountString.equals("all")) {
-                    amount = Integer.parseInt(Utils.calculateSellPossibleAmount(Bukkit.getOfflinePlayer(player.getUniqueId()), player.getInventory().getStorageContents(), Utils.getBlockInventory(containerBlock).getStorageContents(), sellPrice, mainitem));
+                    // The OWNER pays for a sell, so bound the max by the owner's balance (sell-bug fix).
+                    amount = Integer.parseInt(Utils.calculateSellPossibleAmount(offlinePlayerOwner, player.getInventory().getStorageContents(), Utils.getBlockInventory(containerBlock).getStorageContents(), sellPrice, mainitem));
                 } else if (amountString.equals("maxStackSize")) {
                     amount = mainitem.getMaxStackSize();
                     container.getItem(key).setAmount(amount);
@@ -196,100 +197,38 @@ public class AdminShopGUI {
             Utils.addItemIfEnoughSlots(gui, settingsItemStack.getSlot(), settingsGui);
         }
 
-        if (container.hasItem("custom-buy-sell")) {
+        if (container.hasItem("custom-buy-sell") && Config.settings_custom_amout_transactions) {
             List<String> possibleCounts = Utils.calculatePossibleAmount(Bukkit.getOfflinePlayer(player.getUniqueId()),
                     offlinePlayerOwner, player.getInventory().getStorageContents(),
                     Utils.getBlockInventory(containerBlock).getStorageContents(),
                     buyPrice, sellPrice, mainitem);
             ContainerGuiItem customBuySellItemStack = container.getItem("custom-buy-sell").setName(lm.customAmountSignTitle()).setLore(lm.customAmountSignLore(possibleCounts.get(0), possibleCounts.get(1)));
 
-
+            // The old fake-sign input broke on newer versions; open the version-
+            // independent +/- amount picker instead (right = buy, left = sell).
             GuiItem guiSignItem = new GuiItem(customBuySellItemStack.getItem(), event -> {
                 event.setCancelled(true);
                 if (offlinePlayerOwner.getUniqueId().equals(player.getUniqueId())) {
                     player.sendMessage(lm.selfTransaction());
                     return;
                 }
-
                 if (event.isRightClick()) {
-                    //buy
                     if (disabledBuy) {
                         player.sendMessage(lm.disabledBuyingMessage());
                         return;
                     }
-                    player.closeInventory();
                     player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
-                    SignMenuFactory signMenuFactory = new SignMenuFactory(EzChestShop.getPlugin());
-                    SignMenuFactory.Menu menu = signMenuFactory.newMenu(lm.signEditorGuiBuy(possibleCounts.get(0)))
-                            .reopenIfFail(false).response((thatplayer, strings) -> {
-                                try {
-                                    if (strings[0].equalsIgnoreCase("")) {
-                                        return false;
-                                    }
-                                    if (Utils.isInteger(strings[0])) {
-                                        int amount = Integer.parseInt(strings[0]);
-                                        if (!Utils.amountCheck(amount)) {
-                                            player.sendMessage(lm.unsupportedInteger());
-                                            return false;
-                                        }
-                                        EzChestShop.getScheduler().scheduleSyncDelayedTask(() -> ShopContainer.buyItem(containerBlock, buyPrice * amount, amount, mainitem, player, offlinePlayerOwner, data));
-                                    } else {
-                                        thatplayer.sendMessage(lm.wrongInput());
-                                    }
-
-                                } catch (Exception e) {
-
-                                    return false;
-                                }
-                                return true;
-                            });
-                    menu.open(player);
-                    player.sendMessage(lm.enterTheAmount());
-
-
+                    new TransactionAmountGUI().open(player, containerBlock.getLocation(), true, false, 1);
                 } else if (event.isLeftClick()) {
-                    //sell
                     if (disabledSell) {
                         player.sendMessage(lm.disabledSellingMessage());
                         return;
                     }
-                    player.closeInventory();
                     player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
-                    SignMenuFactory signMenuFactory = new SignMenuFactory(EzChestShop.getPlugin());
-                    SignMenuFactory.Menu menu = signMenuFactory.newMenu(lm.signEditorGuiSell(possibleCounts.get(1)))
-                            .reopenIfFail(false).response((thatplayer, strings) -> {
-                                try {
-                                    if (strings[0].equalsIgnoreCase("")) {
-                                        return false;
-                                    }
-                                    if (Utils.isInteger(strings[0])) {
-                                        int amount = Integer.parseInt(strings[0]);
-                                        if (!Utils.amountCheck(amount)) {
-                                            player.sendMessage(lm.unsupportedInteger());
-                                            return false;
-                                        }
-                                        EzChestShop.getScheduler().scheduleSyncDelayedTask(() -> ShopContainer.sellItem(containerBlock, sellPrice * amount, amount, mainitem, player, offlinePlayerOwner, data));
-                                    } else {
-                                        thatplayer.sendMessage(lm.wrongInput());
-                                    }
-
-                                } catch (Exception e) {
-                                    return false;
-                                }
-                                return true;
-                            });
-                    menu.open(player);
-                    player.sendMessage(lm.enterTheAmount());
-
-
+                    new TransactionAmountGUI().open(player, containerBlock.getLocation(), false, false, 1);
                 }
             });
-
-
-            if (Config.settings_custom_amout_transactions) {
-                //sign item
-                Utils.addItemIfEnoughSlots(gui, customBuySellItemStack.getSlot(), guiSignItem);
-            }
+            Utils.addItemIfEnoughSlots(gui, customBuySellItemStack.getSlot(), guiSignItem);
         }
 
 

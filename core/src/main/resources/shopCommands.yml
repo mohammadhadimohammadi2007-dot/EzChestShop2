@@ -1,1 +1,8 @@
+# ##########################################################################
+#  EzChestShop2 — SHOP COMMANDS  (shopCommands.yml)
+# ##########################################################################
+#  Console/player commands run automatically when someone BUYS or SELLS at a
+#  shop (e.g. give a permission, broadcast, run another plugin's command).
+#  See CONFIG-GUIDE.txt for the full file map.
+# ##########################################################################
 commands:

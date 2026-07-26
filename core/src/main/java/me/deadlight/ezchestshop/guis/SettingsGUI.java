@@ -13,6 +13,7 @@ import me.deadlight.ezchestshop.utils.holograms.ShopHologram;
 import me.deadlight.ezchestshop.utils.objects.ChatWaitObject;
 import me.deadlight.ezchestshop.utils.objects.EzShop;
 import me.deadlight.ezchestshop.utils.objects.ShopSettings;
+import me.deadlight.ezchestshop.utils.ChatInput;
 import me.deadlight.ezchestshop.utils.SignMenuFactory;
 import me.deadlight.ezchestshop.utils.Utils;
 import org.bukkit.*;
@@ -308,74 +309,12 @@ public class SettingsGUI {
                     .setName(lm.changePricesButtonTitle()).setLore(lm.changePricesButtonLore());
             GuiItem priceItem = new GuiItem(priceItemStack.getItem(), event -> {
                 event.setCancelled(true);
+                // Left = sell price, Right = buy price. The old fake-sign editor
+                // broke on newer versions, so we ask for the number in chat instead.
                 if (event.getClick() == ClickType.LEFT) {
-                    player.closeInventory();
-                    player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
-                    SignMenuFactory signMenuFactory = new SignMenuFactory(EzChestShop.getPlugin());
-                    SignMenuFactory.Menu menu = signMenuFactory.newMenu(lm.changePriceSingGUI(false))
-                            .reopenIfFail(false).response((thatplayer, strings) -> {
-                                try {
-                                    if (strings[0].equalsIgnoreCase("")) {
-                                        return false;
-                                    }
-                                    if (Utils.isNumeric(strings[0])) {
-                                        double amount = Double.parseDouble(strings[0]);
-                                        if (amount < 0) {
-                                            player.sendMessage(lm.negativePrice());
-                                            return false;
-                                        }
-                                        EzChestShop.getScheduler().scheduleSyncDelayedTask(() -> {
-                                                    // If these checks complete successfully continue.
-                                                    if (changePrice(containerBlock.getState(), false, amount, player, containerBlock)) {
-                                                        ShopContainer.changePrice(containerBlock.getState(), amount, false);
-                                                        ShopHologram.getHologram(containerBlock.getLocation(), player).updateSellPrice();
-                                                        player.sendMessage(lm.shopSellPriceUpdated());
-                                                    }
-                                                });
-                                    } else {
-                                        thatplayer.sendMessage(lm.wrongInput());
-                                    }
-
-                                } catch (Exception e) {
-                                    return false;
-                                }
-                                return true;
-                            });
-                    menu.open(player);
+                    promptPriceChange(player, containerBlock, false);
                 } else if (event.getClick() == ClickType.RIGHT) {
-                    player.closeInventory();
-                    player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
-                    SignMenuFactory signMenuFactory = new SignMenuFactory(EzChestShop.getPlugin());
-                    SignMenuFactory.Menu menu = signMenuFactory.newMenu(lm.changePriceSingGUI(true))
-                            .reopenIfFail(false).response((thatplayer, strings) -> {
-                                try {
-                                    if (strings[0].equalsIgnoreCase("")) {
-                                        return false;
-                                    }
-                                    if (Utils.isNumeric(strings[0])) {
-                                        double amount = Double.parseDouble(strings[0]);
-                                        if (amount < 0) {
-                                            player.sendMessage(lm.negativePrice());
-                                            return false;
-                                        }
-                                        EzChestShop.getScheduler().scheduleSyncDelayedTask(() -> {
-                                                    // If these checks complete successfully continue.
-                                                    if (changePrice(containerBlock.getState(), true, amount, player, containerBlock)) {
-                                                        ShopContainer.changePrice(containerBlock.getState(), amount, true);
-                                                        ShopHologram.getHologram(containerBlock.getLocation(), player).updateBuyPrice();
-                                                        player.sendMessage(lm.shopBuyPriceUpdated());
-                                                    }
-                                                });
-                                    } else {
-                                        thatplayer.sendMessage(lm.wrongInput());
-                                    }
-
-                                } catch (Exception e) {
-                                    return false;
-                                }
-                                return true;
-                            });
-                    menu.open(player);
+                    promptPriceChange(player, containerBlock, true);
                 }
             });
             Utils.addItemIfEnoughSlots(gui, priceItemStack.getSlot(), priceItem);
@@ -522,8 +461,50 @@ public class SettingsGUI {
 
      }
 
+     /**
+      * Ask the player (in chat) for a new buy/sell price, then apply it. Replaces
+      * the old fake-sign editor which was NMS-per-version and broke on newer MC.
+      */
+     private void promptPriceChange(Player player, Block containerBlock, boolean isBuy) {
+         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
+         String label = isBuy ? "&abuy" : "&6sell";
+         ChatInput.request(player, "&eEnter the new " + label + " &eprice:", input -> {
+             if (!player.isOnline()) return;
+             if (!ShopContainer.isShop(containerBlock.getLocation())) {
+                 player.sendMessage(lm.chestShopProblem());
+                 return;
+             }
+             if (!Utils.isNumeric(input)) {
+                 player.sendMessage(lm.wrongInput());
+                 return;
+             }
+             double amount = Double.parseDouble(input);
+             if (amount < 0) {
+                 player.sendMessage(lm.negativePrice());
+                 return;
+             }
+             if (changePrice(containerBlock.getState(), isBuy, amount, player, containerBlock)) {
+                 ShopContainer.changePrice(containerBlock.getState(), amount, isBuy);
+                 if (isBuy) {
+                     ShopHologram.getHologram(containerBlock.getLocation(), player).updateBuyPrice();
+                     player.sendMessage(lm.shopBuyPriceUpdated());
+                 } else {
+                     ShopHologram.getHologram(containerBlock.getLocation(), player).updateSellPrice();
+                     player.sendMessage(lm.shopSellPriceUpdated());
+                 }
+             }
+         });
+     }
+
      private boolean changePrice(BlockState blockState, boolean isBuy, double price, Player player, Block containerBlock) {
          EzShop shop = ShopContainer.getShop(blockState.getLocation());
+         // Enforce the configured maximum price (0 = unlimited). Staff bypass it.
+         double maxPrice = isBuy ? Config.settings_max_buy_price : Config.settings_max_sell_price;
+         if (maxPrice > 0 && price > maxPrice && !player.hasPermission("ecs.admin")) {
+             player.sendMessage(Utils.colorify("&cThe maximum " + (isBuy ? "buy" : "sell") + " price is &f"
+                     + Utils.formatNumber(maxPrice, Utils.FormatType.CHAT) + " " + Config.currency + "&c."));
+             return false;
+         }
          // Enforce buy > sell.
          if (Config.settings_buy_greater_than_sell) {
              if (

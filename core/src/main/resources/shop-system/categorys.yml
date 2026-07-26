@@ -1,113 +1,915 @@
-# =========================================================================
-#  Categories shown in the /shop main menu.
-# =========================================================================
-# Each entry:
-#   name        -> display name (color codes with &)
-#   icon        -> Material used as the menu button
-#   slot        -> slot in the main menu (0 .. rows*9-1)
-#   items-file  -> file in this folder listing the materials of this category
+# ==========================================================================
+#  /shop  —  CATEGORY DEFINITIONS  (server-owner file)
+# ==========================================================================
+#  This ONE file defines every category shown in the /shop main menu AND the
+#  items inside each category. (Previously the items lived in 22 separate
+#  files; they are now inline here so everything about a category is in one
+#  place.)
 #
-# To add a new category: add an entry here and create its items file
-# (an "items:" list), then /ecs reload. Materials that don't exist on your
-# Minecraft version are simply ignored.
+#  Each category:
+#    name   -> button text in the main menu (& colour codes)
+#    icon   -> Material used as the button (or a player head, see below)
+#    slot   -> slot in the main menu, 0 .. rows*9-1
+#    type   -> "player" (default) lists player shops; "server" = the SERVER
+#              sells/buys fixed items (see the spawner/head examples at the end)
+#    title  -> (optional) title of the category's listing GUI
+#    items  -> (player type) the materials a shop must sell to appear here
+#
+#  Player-head icon instead of a Material (works for the menu icon AND server
+#  items):  set  icon: HEAD  and  head: <player name | texture URL | base64> .
+#
+#  Materials that don't exist on your Minecraft version are ignored, so this
+#  file is safe across versions. After editing, run /ecs reload.
+#
+#  NOTE: for backwards-compatibility a category may still use
+#        'items-file: <file>.yml' instead of an inline 'items:' list.
+# ==========================================================================
+
 categories:
   building:
     name: "&e&lBuilding Blocks"
     icon: BRICKS
     slot: 10
-    items-file: building.yml
+    title: "&e&lBuilding Blocks"
+    items:
+      - STONE
+      - COBBLESTONE
+      - MOSSY_COBBLESTONE
+      - SMOOTH_STONE
+      - STONE_BRICKS
+      - MOSSY_STONE_BRICKS
+      - CRACKED_STONE_BRICKS
+      - CHISELED_STONE_BRICKS
+      - BRICKS
+      - MUD_BRICKS
+      - PACKED_MUD
+      - SANDSTONE
+      - CHISELED_SANDSTONE
+      - CUT_SANDSTONE
+      - SMOOTH_SANDSTONE
+      - RED_SANDSTONE
+      - CUT_RED_SANDSTONE
+      - GRANITE
+      - POLISHED_GRANITE
+      - DIORITE
+      - POLISHED_DIORITE
+      - ANDESITE
+      - POLISHED_ANDESITE
+      - DEEPSLATE
+      - COBBLED_DEEPSLATE
+      - POLISHED_DEEPSLATE
+      - DEEPSLATE_BRICKS
+      - DEEPSLATE_TILES
+      - CHISELED_DEEPSLATE
+      - TUFF
+      - POLISHED_TUFF
+      - CALCITE
+      - DRIPSTONE_BLOCK
+      - GLASS
+      - GLASS_PANE
+      - TINTED_GLASS
+      - TERRACOTTA
+      - QUARTZ_BLOCK
+      - SMOOTH_QUARTZ
+      - CHISELED_QUARTZ_BLOCK
+      - QUARTZ_BRICKS
+      - QUARTZ_PILLAR
+      - PRISMARINE
+      - PRISMARINE_BRICKS
+      - DARK_PRISMARINE
+      - PURPUR_BLOCK
+      - PURPUR_PILLAR
+      - BONE_BLOCK
+      - COPPER_BLOCK
+      - CUT_COPPER
+      - IRON_BARS
+      - SCAFFOLDING
+      - HAY_BLOCK
+
   natural:
     name: "&2&lNatural Blocks"
     icon: GRASS_BLOCK
     slot: 11
-    items-file: natural.yml
+    title: "&2&lNatural Blocks"
+    items:
+      - DIRT
+      - COARSE_DIRT
+      - ROOTED_DIRT
+      - GRASS_BLOCK
+      - PODZOL
+      - MYCELIUM
+      - MUD
+      - CLAY
+      - GRAVEL
+      - SAND
+      - RED_SAND
+      - SNOW_BLOCK
+      - SNOWBALL
+      - ICE
+      - PACKED_ICE
+      - BLUE_ICE
+      - MOSS_BLOCK
+      - MOSS_CARPET
+      - DIRT_PATH
+      - FARMLAND
+      - MAGMA_BLOCK
+      - OBSIDIAN
+      - CRYING_OBSIDIAN
+      - POINTED_DRIPSTONE
+      - FLINT
+      - CLAY_BALL
+
   wood:
     name: "&6&lWood"
     icon: OAK_LOG
     slot: 12
-    items-file: wood.yml
+    title: "&6&lWood"
+    items:
+      - OAK_LOG
+      - SPRUCE_LOG
+      - BIRCH_LOG
+      - JUNGLE_LOG
+      - ACACIA_LOG
+      - DARK_OAK_LOG
+      - MANGROVE_LOG
+      - CHERRY_LOG
+      - PALE_OAK_LOG
+      - CRIMSON_STEM
+      - WARPED_STEM
+      - BAMBOO_BLOCK
+      - STRIPPED_OAK_LOG
+      - STRIPPED_SPRUCE_LOG
+      - STRIPPED_BIRCH_LOG
+      - OAK_WOOD
+      - OAK_PLANKS
+      - SPRUCE_PLANKS
+      - BIRCH_PLANKS
+      - JUNGLE_PLANKS
+      - ACACIA_PLANKS
+      - DARK_OAK_PLANKS
+      - MANGROVE_PLANKS
+      - CHERRY_PLANKS
+      - PALE_OAK_PLANKS
+      - BAMBOO_PLANKS
+      - CRIMSON_PLANKS
+      - WARPED_PLANKS
+      - STICK
+      - OAK_SLAB
+      - OAK_STAIRS
+      - OAK_FENCE
+      - OAK_FENCE_GATE
+      - OAK_DOOR
+      - OAK_TRAPDOOR
+      - OAK_SIGN
+      - CRAFTING_TABLE
+      - CHEST
+      - BARREL
+      - LADDER
+      - BOOKSHELF
+
   ores:
     name: "&b&lOres & Minerals"
     icon: DIAMOND
     slot: 13
-    items-file: ores.yml
+    title: "&b&lOres & Minerals"
+    items:
+      - COAL
+      - CHARCOAL
+      - RAW_IRON
+      - RAW_COPPER
+      - RAW_GOLD
+      - IRON_INGOT
+      - GOLD_INGOT
+      - COPPER_INGOT
+      - IRON_NUGGET
+      - GOLD_NUGGET
+      - DIAMOND
+      - EMERALD
+      - LAPIS_LAZULI
+      - REDSTONE
+      - QUARTZ
+      - AMETHYST_SHARD
+      - NETHERITE_SCRAP
+      - NETHERITE_INGOT
+      - COAL_BLOCK
+      - IRON_BLOCK
+      - GOLD_BLOCK
+      - DIAMOND_BLOCK
+      - EMERALD_BLOCK
+      - LAPIS_BLOCK
+      - REDSTONE_BLOCK
+      - NETHERITE_BLOCK
+      - RAW_IRON_BLOCK
+      - RAW_COPPER_BLOCK
+      - RAW_GOLD_BLOCK
+      - AMETHYST_BLOCK
+      - COAL_ORE
+      - DEEPSLATE_COAL_ORE
+      - IRON_ORE
+      - DEEPSLATE_IRON_ORE
+      - COPPER_ORE
+      - GOLD_ORE
+      - DIAMOND_ORE
+      - DEEPSLATE_DIAMOND_ORE
+      - EMERALD_ORE
+      - LAPIS_ORE
+      - REDSTONE_ORE
+      - NETHER_QUARTZ_ORE
+      - NETHER_GOLD_ORE
+      - ANCIENT_DEBRIS
+
   redstone:
     name: "&c&lRedstone"
     icon: REDSTONE
     slot: 14
-    items-file: redstone.yml
+    title: "&c&lRedstone"
+    items:
+      - REDSTONE
+      - REDSTONE_TORCH
+      - REDSTONE_BLOCK
+      - REPEATER
+      - COMPARATOR
+      - PISTON
+      - STICKY_PISTON
+      - OBSERVER
+      - DISPENSER
+      - DROPPER
+      - HOPPER
+      - LEVER
+      - TRIPWIRE_HOOK
+      - TARGET
+      - DAYLIGHT_DETECTOR
+      - NOTE_BLOCK
+      - REDSTONE_LAMP
+      - TNT
+      - SLIME_BLOCK
+      - HONEY_BLOCK
+      - LECTERN
+      - CRAFTER
+      - COPPER_BULB
+      - STONE_BUTTON
+      - OAK_BUTTON
+      - STONE_PRESSURE_PLATE
+      - OAK_PRESSURE_PLATE
+      - IRON_DOOR
+      - IRON_TRAPDOOR
+      - RAIL
+      - POWERED_RAIL
+      - DETECTOR_RAIL
+      - ACTIVATOR_RAIL
+
   farming:
     name: "&a&lFood & Farming"
     icon: WHEAT
     slot: 15
-    items-file: farming.yml
+    title: "&a&lFood & Farming"
+    items:
+      - WHEAT
+      - WHEAT_SEEDS
+      - BREAD
+      - CARROT
+      - POTATO
+      - BAKED_POTATO
+      - BEETROOT
+      - BEETROOT_SEEDS
+      - MELON_SLICE
+      - MELON_SEEDS
+      - MELON
+      - PUMPKIN
+      - PUMPKIN_SEEDS
+      - CARVED_PUMPKIN
+      - APPLE
+      - GOLDEN_APPLE
+      - ENCHANTED_GOLDEN_APPLE
+      - GOLDEN_CARROT
+      - SUGAR_CANE
+      - SUGAR
+      - COCOA_BEANS
+      - EGG
+      - MILK_BUCKET
+      - BEEF
+      - COOKED_BEEF
+      - PORKCHOP
+      - COOKED_PORKCHOP
+      - CHICKEN
+      - COOKED_CHICKEN
+      - MUTTON
+      - COOKED_MUTTON
+      - RABBIT
+      - COOKED_RABBIT
+      - COD
+      - COOKED_COD
+      - SALMON
+      - COOKED_SALMON
+      - CAKE
+      - COOKIE
+      - PUMPKIN_PIE
+      - HONEY_BOTTLE
+      - HONEYCOMB
+      - SWEET_BERRIES
+      - GLOW_BERRIES
+      - MUSHROOM_STEW
+      - BEETROOT_SOUP
+      - RABBIT_STEW
+      - KELP
+      - DRIED_KELP
+      - BONE_MEAL
+
   combat:
     name: "&4&lCombat"
     icon: DIAMOND_SWORD
     slot: 16
-    items-file: combat.yml
+    title: "&4&lCombat"
+    items:
+      - WOODEN_SWORD
+      - STONE_SWORD
+      - IRON_SWORD
+      - GOLDEN_SWORD
+      - DIAMOND_SWORD
+      - NETHERITE_SWORD
+      - BOW
+      - CROSSBOW
+      - ARROW
+      - SPECTRAL_ARROW
+      - TRIDENT
+      - SHIELD
+      - LEATHER_HELMET
+      - LEATHER_CHESTPLATE
+      - LEATHER_LEGGINGS
+      - LEATHER_BOOTS
+      - CHAINMAIL_HELMET
+      - CHAINMAIL_CHESTPLATE
+      - CHAINMAIL_LEGGINGS
+      - CHAINMAIL_BOOTS
+      - IRON_HELMET
+      - IRON_CHESTPLATE
+      - IRON_LEGGINGS
+      - IRON_BOOTS
+      - GOLDEN_HELMET
+      - GOLDEN_CHESTPLATE
+      - GOLDEN_LEGGINGS
+      - GOLDEN_BOOTS
+      - DIAMOND_HELMET
+      - DIAMOND_CHESTPLATE
+      - DIAMOND_LEGGINGS
+      - DIAMOND_BOOTS
+      - NETHERITE_HELMET
+      - NETHERITE_CHESTPLATE
+      - NETHERITE_LEGGINGS
+      - NETHERITE_BOOTS
+      - TURTLE_HELMET
+      - TOTEM_OF_UNDYING
+
   tools:
     name: "&3&lTools"
     icon: DIAMOND_PICKAXE
     slot: 19
-    items-file: tools.yml
+    title: "&3&lTools"
+    items:
+      - WOODEN_PICKAXE
+      - STONE_PICKAXE
+      - IRON_PICKAXE
+      - GOLDEN_PICKAXE
+      - DIAMOND_PICKAXE
+      - NETHERITE_PICKAXE
+      - WOODEN_AXE
+      - STONE_AXE
+      - IRON_AXE
+      - DIAMOND_AXE
+      - NETHERITE_AXE
+      - WOODEN_SHOVEL
+      - STONE_SHOVEL
+      - IRON_SHOVEL
+      - DIAMOND_SHOVEL
+      - NETHERITE_SHOVEL
+      - WOODEN_HOE
+      - IRON_HOE
+      - DIAMOND_HOE
+      - NETHERITE_HOE
+      - SHEARS
+      - FLINT_AND_STEEL
+      - FISHING_ROD
+      - CARROT_ON_A_STICK
+      - WARPED_FUNGUS_ON_A_STICK
+      - COMPASS
+      - RECOVERY_COMPASS
+      - CLOCK
+      - SPYGLASS
+      - BRUSH
+      - LEAD
+      - NAME_TAG
+      - BUCKET
+      - WATER_BUCKET
+      - LAVA_BUCKET
+      - BUNDLE
+      - FLINT
+
   decoration:
     name: "&d&lDecoration"
     icon: PAINTING
     slot: 20
-    items-file: decoration.yml
+    title: "&d&lDecoration"
+    items:
+      - TORCH
+      - LANTERN
+      - SOUL_LANTERN
+      - SOUL_TORCH
+      - CANDLE
+      - WHITE_CANDLE
+      - GLOWSTONE
+      - SEA_LANTERN
+      - SHROOMLIGHT
+      - END_ROD
+      - PAINTING
+      - ITEM_FRAME
+      - GLOW_ITEM_FRAME
+      - FLOWER_POT
+      - ARMOR_STAND
+      - WHITE_BED
+      - CHISELED_BOOKSHELF
+      - BELL
+      - CAMPFIRE
+      - SOUL_CAMPFIRE
+      - WHITE_BANNER
+      - WHITE_STAINED_GLASS
+      - WHITE_STAINED_GLASS_PANE
+      - TINTED_GLASS
+      - DECORATED_POT
+      - SKELETON_SKULL
+      - WITHER_SKELETON_SKULL
+      - ZOMBIE_HEAD
+      - PLAYER_HEAD
+      - CREEPER_HEAD
+      - DRAGON_HEAD
+      - JUKEBOX
+
   dyes:
     name: "&5&lDyes & Wool"
     icon: PINK_DYE
     slot: 21
-    items-file: dyes.yml
+    title: "&5&lDyes & Wool"
+    items:
+      - WHITE_DYE
+      - ORANGE_DYE
+      - MAGENTA_DYE
+      - LIGHT_BLUE_DYE
+      - YELLOW_DYE
+      - LIME_DYE
+      - PINK_DYE
+      - GRAY_DYE
+      - LIGHT_GRAY_DYE
+      - CYAN_DYE
+      - PURPLE_DYE
+      - BLUE_DYE
+      - BROWN_DYE
+      - GREEN_DYE
+      - RED_DYE
+      - BLACK_DYE
+      - INK_SAC
+      - GLOW_INK_SAC
+      - WHITE_WOOL
+      - ORANGE_WOOL
+      - MAGENTA_WOOL
+      - LIGHT_BLUE_WOOL
+      - YELLOW_WOOL
+      - LIME_WOOL
+      - PINK_WOOL
+      - GRAY_WOOL
+      - CYAN_WOOL
+      - PURPLE_WOOL
+      - BLUE_WOOL
+      - BROWN_WOOL
+      - GREEN_WOOL
+      - RED_WOOL
+      - BLACK_WOOL
+      - WHITE_TERRACOTTA
+      - WHITE_CONCRETE
+      - WHITE_CONCRETE_POWDER
+      - WHITE_CARPET
+
   nature:
     name: "&a&lNature & Plants"
     icon: OAK_SAPLING
     slot: 22
-    items-file: nature.yml
+    title: "&a&lNature & Plants"
+    items:
+      - OAK_SAPLING
+      - SPRUCE_SAPLING
+      - BIRCH_SAPLING
+      - JUNGLE_SAPLING
+      - ACACIA_SAPLING
+      - DARK_OAK_SAPLING
+      - CHERRY_SAPLING
+      - MANGROVE_PROPAGULE
+      - PALE_OAK_SAPLING
+      - OAK_LEAVES
+      - SPRUCE_LEAVES
+      - BIRCH_LEAVES
+      - DANDELION
+      - POPPY
+      - BLUE_ORCHID
+      - ALLIUM
+      - AZURE_BLUET
+      - OXEYE_DAISY
+      - CORNFLOWER
+      - LILY_OF_THE_VALLEY
+      - SUNFLOWER
+      - LILAC
+      - ROSE_BUSH
+      - PEONY
+      - RED_MUSHROOM
+      - BROWN_MUSHROOM
+      - VINE
+      - LILY_PAD
+      - BAMBOO
+      - CACTUS
+      - SEAGRASS
+      - GLOW_LICHEN
+      - BIG_DRIPLEAF
+      - SMALL_DRIPLEAF
+      - AZALEA
+      - FLOWERING_AZALEA
+      - SPORE_BLOSSOM
+
   mobdrops:
     name: "&8&lMob Drops"
     icon: ROTTEN_FLESH
     slot: 23
-    items-file: mobdrops.yml
+    title: "&8&lMob Drops"
+    items:
+      - ROTTEN_FLESH
+      - BONE
+      - STRING
+      - SPIDER_EYE
+      - FERMENTED_SPIDER_EYE
+      - GUNPOWDER
+      - ENDER_PEARL
+      - ENDER_EYE
+      - BLAZE_ROD
+      - BLAZE_POWDER
+      - GHAST_TEAR
+      - SLIME_BALL
+      - MAGMA_CREAM
+      - PHANTOM_MEMBRANE
+      - RABBIT_FOOT
+      - RABBIT_HIDE
+      - LEATHER
+      - FEATHER
+      - INK_SAC
+      - GLOWSTONE_DUST
+      - PRISMARINE_SHARD
+      - PRISMARINE_CRYSTALS
+      - NAUTILUS_SHELL
+      - SHULKER_SHELL
+      - NETHER_STAR
+      - DRAGON_BREATH
+      - TURTLE_SCUTE
+      - HONEYCOMB
+
   nether:
     name: "&c&lNether"
     icon: NETHERRACK
     slot: 24
-    items-file: nether.yml
+    title: "&c&lNether"
+    items:
+      - NETHERRACK
+      - NETHER_BRICKS
+      - RED_NETHER_BRICKS
+      - CHISELED_NETHER_BRICKS
+      - CRACKED_NETHER_BRICKS
+      - NETHER_WART
+      - NETHER_WART_BLOCK
+      - WARPED_WART_BLOCK
+      - SOUL_SAND
+      - SOUL_SOIL
+      - BASALT
+      - POLISHED_BASALT
+      - SMOOTH_BASALT
+      - BLACKSTONE
+      - POLISHED_BLACKSTONE
+      - POLISHED_BLACKSTONE_BRICKS
+      - GILDED_BLACKSTONE
+      - CRIMSON_NYLIUM
+      - WARPED_NYLIUM
+      - CRIMSON_STEM
+      - WARPED_STEM
+      - CRIMSON_PLANKS
+      - WARPED_PLANKS
+      - SHROOMLIGHT
+      - WEEPING_VINES
+      - TWISTING_VINES
+      - GLOWSTONE
+      - MAGMA_BLOCK
+      - QUARTZ
+      - BLAZE_POWDER
+      - GHAST_TEAR
+      - WITHER_SKELETON_SKULL
+
   end:
     name: "&e&lThe End"
     icon: END_STONE
     slot: 25
-    items-file: end.yml
+    title: "&e&lThe End"
+    items:
+      - END_STONE
+      - END_STONE_BRICKS
+      - PURPUR_BLOCK
+      - PURPUR_PILLAR
+      - PURPUR_SLAB
+      - PURPUR_STAIRS
+      - CHORUS_FRUIT
+      - POPPED_CHORUS_FRUIT
+      - CHORUS_PLANT
+      - CHORUS_FLOWER
+      - ENDER_PEARL
+      - ENDER_EYE
+      - SHULKER_SHELL
+      - SHULKER_BOX
+      - DRAGON_BREATH
+      - DRAGON_HEAD
+      - DRAGON_EGG
+      - ELYTRA
+      - END_ROD
+      - ENDER_CHEST
+      - NETHER_STAR
+
   ocean:
     name: "&9&lOcean & Fishing"
     icon: HEART_OF_THE_SEA
     slot: 28
-    items-file: ocean.yml
+    title: "&9&lOcean & Fishing"
+    items:
+      - COD
+      - COOKED_COD
+      - SALMON
+      - COOKED_SALMON
+      - TROPICAL_FISH
+      - PUFFERFISH
+      - KELP
+      - DRIED_KELP
+      - DRIED_KELP_BLOCK
+      - SEAGRASS
+      - SEA_PICKLE
+      - PRISMARINE
+      - PRISMARINE_BRICKS
+      - DARK_PRISMARINE
+      - PRISMARINE_SHARD
+      - PRISMARINE_CRYSTALS
+      - SEA_LANTERN
+      - SPONGE
+      - WET_SPONGE
+      - HEART_OF_THE_SEA
+      - NAUTILUS_SHELL
+      - CONDUIT
+      - TUBE_CORAL
+      - BRAIN_CORAL
+      - BUBBLE_CORAL
+      - FIRE_CORAL
+      - HORN_CORAL
+      - TUBE_CORAL_BLOCK
+      - TURTLE_EGG
+      - TRIDENT
+      - LILY_PAD
+
   brewing:
     name: "&5&lBrewing"
     icon: BREWING_STAND
     slot: 29
-    items-file: brewing.yml
+    title: "&5&lBrewing"
+    items:
+      - BREWING_STAND
+      - CAULDRON
+      - BLAZE_POWDER
+      - NETHER_WART
+      - GLASS_BOTTLE
+      - FERMENTED_SPIDER_EYE
+      - GLISTERING_MELON_SLICE
+      - GOLDEN_CARROT
+      - MAGMA_CREAM
+      - GHAST_TEAR
+      - RABBIT_FOOT
+      - PUFFERFISH
+      - SPIDER_EYE
+      - PHANTOM_MEMBRANE
+      - DRAGON_BREATH
+      - REDSTONE
+      - GLOWSTONE_DUST
+      - SUGAR
+      - GUNPOWDER
+      - GLOW_BERRIES
+      - EXPERIENCE_BOTTLE
+      - HONEY_BOTTLE
+
   transport:
     name: "&7&lTransportation"
     icon: MINECART
     slot: 30
-    items-file: transport.yml
+    title: "&7&lTransportation"
+    items:
+      - MINECART
+      - CHEST_MINECART
+      - HOPPER_MINECART
+      - FURNACE_MINECART
+      - TNT_MINECART
+      - RAIL
+      - POWERED_RAIL
+      - DETECTOR_RAIL
+      - ACTIVATOR_RAIL
+      - OAK_BOAT
+      - SPRUCE_BOAT
+      - BIRCH_BOAT
+      - JUNGLE_BOAT
+      - ACACIA_BOAT
+      - DARK_OAK_BOAT
+      - MANGROVE_BOAT
+      - CHERRY_BOAT
+      - BAMBOO_RAFT
+      - OAK_CHEST_BOAT
+      - SADDLE
+      - ELYTRA
+      - FIREWORK_ROCKET
+      - CARROT_ON_A_STICK
+      - WARPED_FUNGUS_ON_A_STICK
+      - ENDER_PEARL
+
   misc:
     name: "&f&lMiscellaneous"
     icon: CHEST
     slot: 31
-    items-file: misc.yml
+    title: "&f&lMiscellaneous"
+    items:
+      - BOOK
+      - WRITABLE_BOOK
+      - PAPER
+      - MAP
+      - ENCHANTED_BOOK
+      - EXPERIENCE_BOTTLE
+      - ENDER_CHEST
+      - SHULKER_BOX
+      - BARREL
+      - FURNACE
+      - BLAST_FURNACE
+      - SMOKER
+      - CRAFTING_TABLE
+      - ANVIL
+      - ENCHANTING_TABLE
+      - GRINDSTONE
+      - SMITHING_TABLE
+      - STONECUTTER
+      - LOOM
+      - CARTOGRAPHY_TABLE
+      - FLETCHING_TABLE
+      - COMPOSTER
+      - BEEHIVE
+      - BEACON
+      - CONDUIT
+      - JUKEBOX
+      - BOWL
+      - GLASS_BOTTLE
+      - CLAY_BALL
+      - BRICK
+      - SLIME_BALL
+      - STRING
+
   armor:
     name: "&9&lArmor"
     icon: DIAMOND_CHESTPLATE
     slot: 32
-    items-file: armor.yml
+    title: "&9&lArmor"
+    items:
+      - LEATHER_HELMET
+      - LEATHER_CHESTPLATE
+      - LEATHER_LEGGINGS
+      - LEATHER_BOOTS
+      - CHAINMAIL_HELMET
+      - CHAINMAIL_CHESTPLATE
+      - CHAINMAIL_LEGGINGS
+      - CHAINMAIL_BOOTS
+      - IRON_HELMET
+      - IRON_CHESTPLATE
+      - IRON_LEGGINGS
+      - IRON_BOOTS
+      - GOLDEN_HELMET
+      - GOLDEN_CHESTPLATE
+      - GOLDEN_LEGGINGS
+      - GOLDEN_BOOTS
+      - DIAMOND_HELMET
+      - DIAMOND_CHESTPLATE
+      - DIAMOND_LEGGINGS
+      - DIAMOND_BOOTS
+      - NETHERITE_HELMET
+      - NETHERITE_CHESTPLATE
+      - NETHERITE_LEGGINGS
+      - NETHERITE_BOOTS
+      - TURTLE_HELMET
+      - ELYTRA
+      - LEATHER_HORSE_ARMOR
+      - IRON_HORSE_ARMOR
+      - GOLDEN_HORSE_ARMOR
+      - DIAMOND_HORSE_ARMOR
+      - WOLF_ARMOR
+
   smithing:
     name: "&6&lTrims & Upgrades"
     icon: SMITHING_TABLE
     slot: 33
-    items-file: smithing.yml
+    title: "&6&lTrims & Upgrades"
+    items:
+      - SMITHING_TABLE
+      - NETHERITE_INGOT
+      - NETHERITE_SCRAP
+      - NETHERITE_UPGRADE_SMITHING_TEMPLATE
+      - SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE
+      - DUNE_ARMOR_TRIM_SMITHING_TEMPLATE
+      - COAST_ARMOR_TRIM_SMITHING_TEMPLATE
+      - WILD_ARMOR_TRIM_SMITHING_TEMPLATE
+      - WARD_ARMOR_TRIM_SMITHING_TEMPLATE
+      - EYE_ARMOR_TRIM_SMITHING_TEMPLATE
+      - VEX_ARMOR_TRIM_SMITHING_TEMPLATE
+      - TIDE_ARMOR_TRIM_SMITHING_TEMPLATE
+      - SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE
+      - RIB_ARMOR_TRIM_SMITHING_TEMPLATE
+      - SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE
+      - WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE
+      - SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE
+      - SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE
+      - RAISER_ARMOR_TRIM_SMITHING_TEMPLATE
+      - HOST_ARMOR_TRIM_SMITHING_TEMPLATE
+      - FLOW_ARMOR_TRIM_SMITHING_TEMPLATE
+      - BOLT_ARMOR_TRIM_SMITHING_TEMPLATE
+
+  # ------------------------------------------------------------------------
+  #  SERVER SHOP EXAMPLES  (type: server)  — the server buys/sells these with
+  #  infinite stock. Delivery can give the item, run a console command, or both.
+  #  Delivery command placeholders: %player% %amount% %units% %item%
+  # ------------------------------------------------------------------------
+  spawners:
+    name: "&6&lSpawner Shop"
+    icon: SPAWNER
+    slot: 39
+    type: server
+    title: "&6&lSpawner Shop"
+    server-items:
+      zombie_spawner:
+        name: "&aZombie Spawner"
+        material: SPAWNER
+        buy: 5000
+        sell: 0
+        amount: 1
+        lore:
+          - "&7A zombie mob spawner."
+        deliver:
+          # item = give the SPAWNER item | command = run a command | both
+          mode: command
+          command: "cmi spawner Zombie %player% %units%"
+      skeleton_spawner:
+        name: "&fSkeleton Spawner"
+        material: SPAWNER
+        buy: 6000
+        amount: 1
+        deliver:
+          mode: command
+          command: "cmi spawner Skeleton %player% %units%"
+
+  # HEAD SKINS: the `head:` value can be ONE of:
+  #   * a player name  -> e.g. MHF_Creeper. ONLY renders on online-mode servers
+  #                       for accounts the server has already seen. On offline
+  #                       / cracked servers a player name shows a blank head.
+  #   * a texture URL  -> http://textures.minecraft.net/texture/<hash>
+  #   * a base64 value -> the long "eyJ0ZXh0dXJlcyI6..." string from head sites
+  #                       (e.g. minecraft-heads.com "Value").
+  # URL and base64 render on ANY server (online or offline) — use those for
+  # guaranteed custom skins.
+  heads:
+    name: "&e&lHead Shop"
+    icon: HEAD
+    head: MHF_Steve
+    slot: 41
+    type: server
+    title: "&e&lHead Shop"
+    server-items:
+      creeper_head:
+        name: "&2Creeper Head"
+        # Player-name form (online-mode only):
+        head: MHF_Creeper
+        buy: 250
+        sell: 50
+        amount: 1
+        deliver:
+          mode: item
+      steve_head:
+        name: "&fSteve Head"
+        head: MHF_Steve
+        buy: 100
+        amount: 1
+        deliver:
+          mode: item
+      # Example of the ALWAYS-WORKS forms (replace with your own head's value):
+      #  example_url_head:
+      #    name: "&bCustom Head (URL)"
+      #    head: "http://textures.minecraft.net/texture/<paste-hash-here>"
+      #    buy: 500
+      #  example_base64_head:
+      #    name: "&dCustom Head (base64)"
+      #    head: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvPHBhc3RlLWhhc2gtaGVyZT4ifX19"
+      #    buy: 500

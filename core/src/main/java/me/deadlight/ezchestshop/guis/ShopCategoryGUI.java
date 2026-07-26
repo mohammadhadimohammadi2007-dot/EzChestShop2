@@ -5,6 +5,7 @@ import dev.triumphteam.gui.guis.GuiItem;
 import me.deadlight.ezchestshop.data.Config;
 import me.deadlight.ezchestshop.data.ShopContainer;
 import me.deadlight.ezchestshop.data.ShopSystemConfig;
+import me.deadlight.ezchestshop.integrations.PlayerWarpsHook;
 import me.deadlight.ezchestshop.utils.TaxManager;
 import me.deadlight.ezchestshop.utils.Utils;
 import me.deadlight.ezchestshop.utils.objects.EzShop;
@@ -91,18 +92,33 @@ public class ShopCategoryGUI {
         gui.open(player);
     }
 
-    /** All buyable, non-admin shops whose item is one of the category's materials. */
+    /**
+     * All buyable, non-admin shops whose item is one of the category's materials.
+     * Shops that sit inside one of their owner's player warps are listed first
+     * (when enabled), which makes registering a warp a visible perk for sellers.
+     */
     private List<EzShop> collectListings(ShopSystemConfig.Category category) {
+        Comparator<EzShop> order = Comparator
+                .comparing((EzShop s) -> s.getShopItem().getType().name())
+                .thenComparingDouble(EzShop::getBuyPrice);
+        if (ShopSystemConfig.warpPrioritizeInListing && PlayerWarpsHook.isActive()) {
+            order = Comparator
+                    .comparing((EzShop s) -> s.getShopItem().getType().name())
+                    .thenComparing(s -> warpOf(s) == null)       // false (= in a warp) sorts first
+                    .thenComparingDouble(EzShop::getBuyPrice);
+        }
         return ShopContainer.getShops().stream()
                 .filter(s -> s.getLocation() != null && s.getLocation().getWorld() != null)
                 .filter(s -> !s.getSettings().isAdminshop())
                 .filter(s -> !s.getSettings().isDbuy())          // buying enabled
                 .filter(s -> s.getBuyPrice() > 0)
                 .filter(s -> s.getShopItem() != null && category.items.contains(s.getShopItem().getType()))
-                .sorted(Comparator
-                        .comparing((EzShop s) -> s.getShopItem().getType().name())
-                        .thenComparingDouble(EzShop::getBuyPrice))
+                .sorted(order)
                 .collect(Collectors.toList());
+    }
+
+    private static PlayerWarpsHook.WarpRef warpOf(EzShop shop) {
+        return PlayerWarpsHook.findWarpFor(shop.getLocation(), shop.getOwnerID());
     }
 
     private GuiItem buildEntry(Player player, EzShop shop) {
@@ -133,6 +149,16 @@ public class ShopCategoryGUI {
         }
         lore.add(GuiHelper.color(GuiHelper.C_MUTED + GuiHelper.smallCaps("At") + ": &f" + shop.getLocation().getWorld().getName() + " "
                 + shop.getLocation().getBlockX() + ", " + shop.getLocation().getBlockY() + ", " + shop.getLocation().getBlockZ()));
+
+        if (ShopSystemConfig.warpShowInGui) {
+            PlayerWarpsHook.WarpRef warp = warpOf(shop);
+            if (warp != null) {
+                String line = GuiHelper.C_TITLE + "✦ " + GuiHelper.smallCaps("Warp") + ": &f" + warp.displayName
+                        + " &7(" + warp.visits + " " + GuiHelper.smallCaps("visits") + ")";
+                lore.add(GuiHelper.color(line));
+            }
+        }
+
         lore.add("");
         lore.add(GuiHelper.color(GuiHelper.C_ACCENT + "▸ " + GuiHelper.smallCaps("Click to view / buy")));
 

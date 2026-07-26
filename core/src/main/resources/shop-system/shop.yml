@@ -1,6 +1,17 @@
-# =========================================================================
-#  /shop browser — main menu & shop-system settings
-# =========================================================================
+# ##########################################################################
+#  EzChestShop2 — /shop BROWSER SETTINGS  (shop-system/shop.yml)
+# ##########################################################################
+#  This folder (shop-system/) is the global /shop browser — a separate system
+#  from the normal chest shops. Files here:
+#    shop.yml ......... THIS file: master switch, main-menu look, remote-buy
+#                       fee, teleport cooldown/warm-up, PlayerWarps link
+#    categorys.yml .... the categories and the items inside each
+#    lectern-models.yml decorative lectern display models
+#
+#  Everything about normal chest shops is in ../config.yml instead.
+#  See ../CONFIG-GUIDE.txt for the full file map.
+# ##########################################################################
+
 # Turn the whole system on/off here. When enabled, /shop opens this menu.
 enabled: true
 
@@ -25,3 +36,53 @@ teleport:
   enabled: true
   # Permission required to teleport. Leave empty to allow everyone.
   permission: "ecs.shop.teleport"
+  # How long a player must wait between two shop teleports. 0 = no cooldown.
+  cooldown-seconds: 30
+  # How long the player must stand still before the teleport fires. 0 = instant.
+  warmup-seconds: 3
+  # Abort the warm-up as soon as the player walks to another block.
+  cancel-on-move: true
+  # Players with this permission skip both the warm-up and the cooldown.
+  # Leave empty to give nobody a bypass.
+  bypass-permission: "ecs.shop.teleport.bypass"
+
+# ---------------------------------------------------------------------------
+#  PlayerWarps integration
+#  https://github.com/Athelion-Development/PlayerWarps
+#
+#  A shop "belongs" to a warp when the warp is owned by the shop owner, sits in
+#  the same world, and is within `radius` blocks of the shop. Everything below
+#  is simply ignored when PlayerWarps is not installed.
+# ---------------------------------------------------------------------------
+playerwarps:
+  enabled: true
+  # Max distance (blocks) between a warp point and a shop for them to be LINKED
+  # (badge in the GUI, listing priority, teleport-to-warp destination).
+  radius: 40
+  # Where the teleport button drops the customer:
+  #   warp  -> at the owner's warp point, so they walk the build to the shop
+  #            (turns the shop into advertising for the warp).
+  #   chest -> safely right next to the shop chest.
+  teleport-mode: warp
+  # When teleport-mode is "chest", a warp visit is still credited if the owner
+  # has a warp within THIS many blocks of the shop. Set to your usual 50-60.
+  visit-radius: 55
+  # Give the warp +1 visit when a customer teleports in through /shop.
+  credit-visit: true
+  # The same player can only credit the same warp again after this many minutes.
+  # Stops alt accounts / repeat clicks from farming the warp leaderboard.
+  visit-cooldown-minutes: 360
+  # Charge the warp's own admission fee on arrival, exactly like /pwarp would.
+  # Keep this on, otherwise /shop becomes a free entrance to paid warps.
+  respect-admission: true
+  # Tell the warp owner (when online) that a customer arrived through their shop.
+  notify-owner: true
+  # Announce the visit using PlayerWarps' OWN visit message (Lang.WARP_VISIT_
+  # NOTIFICATION) so it looks identical to a normal /pwarp visit. Falls back to
+  # our own message if PlayerWarps' message can't be read.
+  use-playerwarps-message: true
+  # Show the warp name, rating and visit count on shop entries in the browser.
+  show-in-gui: true
+  # List warp-linked shops before the rest in every category, so registering a
+  # warp is a real, visible reward for shop owners.
+  prioritize-in-listing: true

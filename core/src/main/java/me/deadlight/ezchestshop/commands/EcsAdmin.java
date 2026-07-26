@@ -53,6 +53,45 @@ public class EcsAdmin implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
 
+        // Console-capable: manually deliver a server-shop item to an online player.
+        // Usage: /ecsadmin deliver <player> <category> <itemId> [units]
+        if (args.length >= 1 && args[0].equalsIgnoreCase("deliver")) {
+            if (!(sender.hasPermission("ecs.admin.deliver") || sender.hasPermission("ecs.admin"))) {
+                sender.sendMessage(Utils.colorify("&cYou don't have permission to do that."));
+                return true;
+            }
+            if (args.length < 4) {
+                sender.sendMessage(Utils.colorify("&cUsage: /ecsadmin deliver <player> <category> <itemId> [units]"));
+                return true;
+            }
+            Player target = Bukkit.getPlayerExact(args[1]);
+            if (target == null) {
+                sender.sendMessage(Utils.colorify("&cPlayer '&f" + args[1] + "&c' is not online."));
+                return true;
+            }
+            me.deadlight.ezchestshop.data.ShopSystemConfig.Category cat =
+                    me.deadlight.ezchestshop.data.ShopSystemConfig.getCategory(args[2]);
+            if (cat == null || !cat.isServer()) {
+                sender.sendMessage(Utils.colorify("&cNo server category '&f" + args[2] + "&c'."));
+                return true;
+            }
+            me.deadlight.ezchestshop.data.ShopSystemConfig.ServerItem item = cat.getServerItem(args[3]);
+            if (item == null) {
+                sender.sendMessage(Utils.colorify("&cCategory '&f" + args[2] + "&c' has no item '&f" + args[3] + "&c'."));
+                return true;
+            }
+            int units = 1;
+            if (args.length >= 5) {
+                try {
+                    units = Math.max(1, Integer.parseInt(args[4]));
+                } catch (NumberFormatException ignored) {}
+            }
+            me.deadlight.ezchestshop.utils.ServerShopService.deliver(target, item, units);
+            sender.sendMessage(Utils.colorify("&aDelivered &f" + (item.amount * units) + "x " + args[3]
+                    + " &ato &f" + target.getName() + "&a."));
+            return true;
+        }
+
         if (sender instanceof Player) {
 
             Player player = (Player) sender;
@@ -79,6 +118,24 @@ public class EcsAdmin implements CommandExecutor, TabCompleter {
 
                         reload();
                         player.sendMessage(Utils.colorify("&aEzChestShop successfully reloaded!"));
+
+                    } else if (firstarg.equalsIgnoreCase("logs") && (player.hasPermission("ecs.admin.logs") || player.hasPermission("ecs.admin"))) {
+
+                        int limit = 15;
+                        if (size >= 2) {
+                            try {
+                                limit = Math.max(1, Math.min(100, Integer.parseInt(args[1])));
+                            } catch (NumberFormatException ignored) {}
+                        }
+                        List<String> lines = me.deadlight.ezchestshop.utils.PurchaseLogger.tail(limit);
+                        if (lines.isEmpty()) {
+                            player.sendMessage(Utils.colorify("&eNo purchases have been logged today."));
+                        } else {
+                            player.sendMessage(Utils.colorify("&6&lRecent purchases &7(today, newest first):"));
+                            for (String line : lines) {
+                                player.sendMessage(Utils.colorify("&7" + line));
+                            }
+                        }
 
                     } else if (firstarg.equalsIgnoreCase("remove-emptyshops") && (player.hasPermission("ecs.admin.clear") || player.hasPermission("ecs.admin"))) {
                         List<EzShop> shops = ShopContainer.getShops();

@@ -72,6 +72,19 @@ final class GuiHelper {
         return item;
     }
 
+    /** Set a display name and lore on an existing item (e.g. a pre-built head). */
+    static ItemStack withNameLore(ItemStack base, String name, String... loreLines) {
+        ItemMeta meta = base.getItemMeta();
+        if (meta != null) {
+            if (name != null) meta.setDisplayName(name);
+            if (loreLines != null && loreLines.length > 0) {
+                meta.setLore(new ArrayList<>(Arrays.asList(loreLines)));
+            }
+            base.setItemMeta(meta);
+        }
+        return base;
+    }
+
     /** Clone an item and replace its lore with the given lines (display name kept). */
     static ItemStack withLore(ItemStack base, List<String> lore) {
         ItemStack item = base.clone();

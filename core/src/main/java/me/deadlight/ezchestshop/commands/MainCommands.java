@@ -68,6 +68,21 @@ public class MainCommands implements CommandExecutor, TabCompleter {
                         if (Utils.isNumeric(args[1]) && Utils.isNumeric(args[2])) {
 
                             if (isPositive(Double.parseDouble(args[1])) && isPositive(Double.parseDouble(args[2]))) {
+                                // Enforce the configured maximum buy/sell price (0 = unlimited). Staff bypass.
+                                if (!player.hasPermission("ecs.admin")) {
+                                    double buyP = Double.parseDouble(args[1]);
+                                    double sellP = Double.parseDouble(args[2]);
+                                    if (Config.settings_max_buy_price > 0 && buyP > Config.settings_max_buy_price) {
+                                        player.sendMessage(Utils.colorify("&cThe maximum buy price is &f"
+                                                + Utils.formatNumber(Config.settings_max_buy_price, Utils.FormatType.CHAT) + " " + Config.currency + "&c."));
+                                        return false;
+                                    }
+                                    if (Config.settings_max_sell_price > 0 && sellP > Config.settings_max_sell_price) {
+                                        player.sendMessage(Utils.colorify("&cThe maximum sell price is &f"
+                                                + Utils.formatNumber(Config.settings_max_sell_price, Utils.FormatType.CHAT) + " " + Config.currency + "&c."));
+                                        return false;
+                                    }
+                                }
                                 if (Config.permissions_create_shop_enabled) {
                                     // first check the world, if nothing is found return -2
                                     int maxShopsWorld = Utils.getMaxPermission(player,

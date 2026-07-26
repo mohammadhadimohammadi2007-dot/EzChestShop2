@@ -1,4 +1,5 @@
 package me.deadlight.ezchestshop.listeners;
+import me.deadlight.ezchestshop.utils.TeleportGuard;
 import me.deadlight.ezchestshop.utils.Utils;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -13,6 +14,7 @@ public class PlayerLeavingListener implements Listener {
             ChatListener.chatmap.remove(event.getPlayer().getUniqueId());
         }
         Utils.enabledOutlines.remove(event.getPlayer().getUniqueId());
+        TeleportGuard.clear(event.getPlayer().getUniqueId());
     }
 
 

@@ -52,6 +52,8 @@ public class Config {
 
     public static boolean settings_zero_equals_disabled;
     public static boolean settings_buy_greater_than_sell;
+    public static double settings_max_buy_price;   // 0 = unlimited
+    public static double settings_max_sell_price;  // 0 = unlimited
     public static boolean settings_add_shulkershop_lore;
     public static boolean settings_custom_amout_transactions;
 
@@ -94,6 +96,11 @@ public class Config {
     public static boolean emptyShopNotificationOnJoin;
     // Notify the shop owner (when online) the moment their shop runs out of stock.
     public static boolean notify_owner_when_empty;
+
+    // Purchase logging (who bought/sold what)
+    public static boolean logging_enabled;
+    public static boolean logging_to_file;
+    public static boolean logging_to_console;
 
     // --- Lectern shop finder ---
     public static boolean lectern_finder_enabled;
@@ -174,6 +181,8 @@ public class Config {
 
         settings_zero_equals_disabled = config.getBoolean("shops.settings.zero-price-equals-disabled");
         settings_buy_greater_than_sell = config.getBoolean("shops.settings.buy-greater-than-sell");
+        settings_max_buy_price = config.getDouble("shops.settings.max-buy-price", 0);
+        settings_max_sell_price = config.getDouble("shops.settings.max-sell-price", 0);
         settings_add_shulkershop_lore = config.getBoolean("shops.settings.add-shulkershop-lore");
         settings_custom_amout_transactions = config.getBoolean("shops.settings.custom-amount-transactions");
 
@@ -224,6 +233,10 @@ public class Config {
         shopProtection = config.getBoolean("protection.prevent-shop-destruction", true);
         emptyShopNotificationOnJoin = config.getBoolean("notification.notify-empty-shop-on-join", true);
         notify_owner_when_empty = config.getBoolean("notification.notify-owner-when-empty", true);
+
+        logging_enabled = config.getBoolean("logging.purchases.enabled", true);
+        logging_to_file = config.getBoolean("logging.purchases.to-file", true);
+        logging_to_console = config.getBoolean("logging.purchases.to-console", false);
 
         lectern_finder_enabled = config.getBoolean("lectern-shop-finder.enabled", false);
         lectern_finder_shape = config.getString("lectern-shop-finder.shape", "cube");

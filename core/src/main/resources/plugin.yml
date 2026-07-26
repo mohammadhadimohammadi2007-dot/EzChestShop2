@@ -13,6 +13,7 @@ softdepend:
   - PlaceholderAPI
   - Towny
   - AdvancedRegionMarket
+  - PlayerWarps
 author: Calix
 authors: [Calix]
 description: ${project.description}
@@ -38,6 +39,28 @@ commands:
       - market
 
 permissions:
+  # ---- Everything (operators get ALL EzChestShop2 permissions) ----------
+  # This umbrella is default: op, so anyone with operator status is granted
+  # every permission below — including the rank-perk ones that are default:false
+  # (lectern glow / models). Normal (non-op) players still follow each node's
+  # own default.
+  ecs.*:
+    description: All EzChestShop2 permissions. Granted to server operators.
+    default: op
+    children:
+      ecs.admin: true
+      ecs.checkprofits: true
+      ecs.shop.use: true
+      ecs.shop.teleport: true
+      ecs.shop.teleport.bypass: true
+      ecs.shop.remotebuy: true
+      ecs.lectern.panel: true
+      ecs.lectern.admin: true
+      ecs.lectern.refill: true
+      ecs.lectern.admins: true
+      ecs.lectern.glow: true
+      ecs.lectern.models: true
+
   # ---- Staff / admin ----------------------------------------------------
   ecs.admin:
     description: Full access to every EzChestShop2 admin function.
@@ -49,6 +72,8 @@ permissions:
       ecs.admin.transfer: true
       ecs.admin.clear: true
       ecs.admin.view: true
+      ecs.admin.logs: true
+      ecs.admin.deliver: true
   ecs.admin.create:
     description: Create shops for other players via /ecsadmin.
     default: op
@@ -67,6 +92,12 @@ permissions:
   ecs.admin.view:
     description: View any shop's owner GUI without owning it.
     default: op
+  ecs.admin.logs:
+    description: View the purchase log with /ecsadmin logs.
+    default: op
+  ecs.admin.deliver:
+    description: Manually deliver a server-shop item with /ecsadmin deliver.
+    default: op
   ecs.checkprofits:
     description: Use /checkprofits to collect offline shop profits.
     default: true
@@ -78,6 +109,9 @@ permissions:
   ecs.shop.teleport:
     description: Teleport to a shop from the browser / lectern finder.
     default: true
+  ecs.shop.teleport.bypass:
+    description: Skip the shop-teleport warm-up and cooldown.
+    default: op
   ecs.shop.remotebuy:
     description: Buy remotely from the browser without walking to the shop.
     default: true

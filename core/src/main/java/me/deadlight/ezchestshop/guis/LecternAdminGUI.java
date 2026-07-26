@@ -16,10 +16,14 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.block.BlockState;
+import org.bukkit.block.Lectern;
 import org.bukkit.block.TileState;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.BookMeta;
+import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -60,12 +64,19 @@ public class LecternAdminGUI {
         }
     }
 
+    // NOTE: `owner` here is the VIEWER (the player who opened the panel). The
+    // actual shop owner is read from the lectern's book title — a staff member
+    // opening someone else's lectern must see/act on the OWNER's shops, not their own.
     public void open(Player owner, Location lecternLoc) {
         if (!Config.lectern_admin_panel_enabled) {
             owner.sendMessage(GuiHelper.color(GuiHelper.C_DANGER + "The lectern admin panel is disabled."));
             return;
         }
-        List<EzShop> shops = inRangeShops(owner, lecternLoc);
+        String ownerName = lecternOwnerName(lecternLoc);
+        OfflinePlayer shopOwner = (ownerName != null && !ownerName.isEmpty())
+                ? Bukkit.getOfflinePlayer(ownerName) : owner;
+        String displayOwner = ownerName != null && !ownerName.isEmpty() ? ownerName : owner.getName();
+        List<EzShop> shops = inRangeShops(shopOwner.getUniqueId(), lecternLoc);
 
         Gui gui = new Gui(ROWS, GuiHelper.color(GuiHelper.C_TITLE + "&l" + GuiHelper.smallCaps("Lectern Panel")));
         GuiHelper.lockInteractions(gui);
@@ -75,10 +86,10 @@ public class LecternAdminGUI {
         for (int s = 0; s < 9; s++) gui.setItem(s, frame);
         for (int s = SIZE - 9; s < SIZE; s++) gui.setItem(s, frame);
 
-        // Header
-        gui.setItem(SLOT_HEADER, new GuiItem(GuiHelper.namedItem(Material.LECTERN,
+        // Header — a head showing the real owner's skin + their name.
+        gui.setItem(SLOT_HEADER, new GuiItem(ownerHead(shopOwner,
                 GuiHelper.color(GuiHelper.C_TITLE + "&l" + GuiHelper.smallCaps("Lectern Panel")),
-                GuiHelper.color(GuiHelper.C_MUTED + GuiHelper.smallCaps("Owner") + ": &f" + owner.getName()),
+                GuiHelper.color(GuiHelper.C_MUTED + GuiHelper.smallCaps("Owner") + ": &f" + displayOwner),
                 GuiHelper.color(GuiHelper.C_MUTED + GuiHelper.smallCaps("Shops in range") + ": &f" + shops.size())),
                 e -> e.setCancelled(true)));
 
@@ -195,29 +206,67 @@ public class LecternAdminGUI {
         gui.open(owner);
     }
 
-    private List<EzShop> inRangeShops(Player owner, Location lecternLoc) {
-        return ShopContainer.getShopFromOwner(owner.getUniqueId()).stream()
+    private List<EzShop> inRangeShops(UUID ownerUuid, Location lecternLoc) {
+        return ShopContainer.getShopFromOwner(ownerUuid).stream()
                 .filter(s -> s.getLocation() != null && s.getLocation().getWorld() != null)
                 .filter(s -> s.getLocation().getWorld().equals(lecternLoc.getWorld()))
                 .filter(s -> LecternShopFinderGUI.withinRange(lecternLoc, s.getLocation()))
                 .collect(Collectors.toList());
     }
 
+    /** Read the shop owner's name from the lectern's book title (null if none). */
+    public static String lecternOwnerName(Location lecternLoc) {
+        if (lecternLoc == null || lecternLoc.getWorld() == null) return null;
+        BlockState state = lecternLoc.getBlock().getState();
+        if (!(state instanceof Lectern)) return null;
+        ItemStack book = ((Lectern) state).getInventory().getItem(0);
+        if (book == null || !(book.getItemMeta() instanceof BookMeta)) return null;
+        String title = ((BookMeta) book.getItemMeta()).getTitle();
+        return title == null ? null : title.trim();
+    }
+
+    /** A player head wearing the given player's skin, with a name + lore. */
+    private static ItemStack ownerHead(OfflinePlayer player, String name, String... lore) {
+        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+        if (head.getItemMeta() instanceof SkullMeta) {
+            SkullMeta meta = (SkullMeta) head.getItemMeta();
+            try {
+                meta.setOwningPlayer(player);
+            } catch (Throwable ignored) {
+            }
+            if (name != null) meta.setDisplayName(name);
+            if (lore != null && lore.length > 0) {
+                meta.setLore(java.util.Arrays.asList(lore));
+            }
+            head.setItemMeta(meta);
+        }
+        return head;
+    }
+
     // ---- Admin management (called from the chat listener, main thread) ----
 
-    /** Add or remove a co-admin across all of the owner's in-range shops. */
-    public static void applyAdmin(Player owner, Location lecternLoc, String targetName, boolean add) {
+    /**
+     * Add or remove a co-admin across all of the LECTERN OWNER's in-range shops.
+     * {@code viewer} is whoever ran the command (owner or staff) and receives the
+     * feedback messages; the shop set comes from the lectern's real owner.
+     */
+    public static void applyAdmin(Player viewer, Location lecternLoc, String targetName, boolean add) {
+        String ownerName = lecternOwnerName(lecternLoc);
+        OfflinePlayer shopOwner = (ownerName != null && !ownerName.isEmpty())
+                ? Bukkit.getOfflinePlayer(ownerName) : viewer;
+        UUID ownerUuid = shopOwner.getUniqueId();
+
         OfflinePlayer target = Bukkit.getOfflinePlayer(targetName);
         if (target.getUniqueId() == null || (!target.hasPlayedBefore() && !target.isOnline())) {
-            owner.sendMessage(GuiHelper.color(GuiHelper.C_DANGER + GuiHelper.smallCaps("That player was not found.")));
+            viewer.sendMessage(GuiHelper.color(GuiHelper.C_DANGER + GuiHelper.smallCaps("That player was not found.")));
             return;
         }
-        if (target.getUniqueId().equals(owner.getUniqueId())) {
-            owner.sendMessage(GuiHelper.color(GuiHelper.C_DANGER + GuiHelper.smallCaps("You can't add yourself.")));
+        if (target.getUniqueId().equals(ownerUuid)) {
+            viewer.sendMessage(GuiHelper.color(GuiHelper.C_DANGER + GuiHelper.smallCaps("The owner can't be a co-admin.")));
             return;
         }
         UUID targetUuid = target.getUniqueId();
-        List<EzShop> shops = ShopContainer.getShopFromOwner(owner.getUniqueId()).stream()
+        List<EzShop> shops = ShopContainer.getShopFromOwner(ownerUuid).stream()
                 .filter(s -> s.getLocation() != null && s.getLocation().getWorld() != null)
                 .filter(s -> s.getLocation().getWorld().equals(lecternLoc.getWorld()))
                 .filter(s -> LecternShopFinderGUI.withinRange(lecternLoc, s.getLocation()))
@@ -231,7 +280,7 @@ public class LecternAdminGUI {
             } catch (Exception ignored) {
             }
         }
-        owner.sendMessage(GuiHelper.color((add ? GuiHelper.C_BUY : GuiHelper.C_SELL)
+        viewer.sendMessage(GuiHelper.color((add ? GuiHelper.C_BUY : GuiHelper.C_SELL)
                 + GuiHelper.smallCaps((add ? "Added " : "Removed ") + targetName + (add ? " as admin on " : " from ") + changed + " shop(s).")));
     }
 

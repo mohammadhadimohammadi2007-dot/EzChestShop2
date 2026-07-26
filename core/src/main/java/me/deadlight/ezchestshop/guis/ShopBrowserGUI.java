@@ -28,12 +28,17 @@ public class ShopBrowserGUI {
         int size = ShopSystemConfig.menuRows * 9;
         for (ShopSystemConfig.Category category : ShopSystemConfig.getCategories()) {
             if (category.slot < 0 || category.slot >= size) continue;
-            ItemStack icon = GuiHelper.namedItem(category.icon, category.name,
+            // Icon can be a plain material or a custom player head (menuIcon()).
+            ItemStack icon = GuiHelper.withNameLore(category.menuIcon(), category.name,
                     " ",
                     GuiHelper.color(GuiHelper.C_ACCENT + "▸ " + GuiHelper.smallCaps("Click to browse")));
             gui.setItem(category.slot, new GuiItem(icon, event -> {
                 event.setCancelled(true);
-                new ShopCategoryGUI().open(player, category.id, 0);
+                if (category.isServer()) {
+                    new ServerCategoryGUI().open(player, category.id, 0);
+                } else {
+                    new ShopCategoryGUI().open(player, category.id, 0);
+                }
             }));
         }
 

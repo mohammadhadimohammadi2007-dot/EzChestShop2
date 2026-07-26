@@ -1,3 +1,13 @@
+# ##########################################################################
+#  EzChestShop2 — GUI LAYOUTS  (guis.yml)
+# ##########################################################################
+#  Controls the look of the CHEST-shop windows a player sees when they click
+#  a shop: which buttons (buy-1, sell-64, buy-all, …) sit in which slot, the
+#  background filler, and the logs window.
+#
+#  This is NOT the /shop browser menu — that is shop-system/ .
+#  See CONFIG-GUIDE.txt for the full file map.
+# ##########################################################################
 shop-gui:
   rows: 3
   background: default
