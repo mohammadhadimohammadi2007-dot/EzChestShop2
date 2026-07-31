@@ -113,6 +113,8 @@ public class Config {
     public static boolean lectern_fill_enabled;
     public static boolean lectern_models_enabled;
     public static double lectern_model_render_distance;
+    public static boolean lectern_hologram_enabled;
+    public static String lectern_hologram_text;
     public static boolean lectern_manage_admins_enabled;
 
     // --- Inactive shop expiry (converts a shop back to a plain chest if the owner stays offline too long) ---
@@ -247,6 +249,8 @@ public class Config {
         lectern_fill_enabled = config.getBoolean("lectern-shop-finder.fill", true);
         lectern_models_enabled = config.getBoolean("lectern-shop-finder.models", true);
         lectern_model_render_distance = config.getDouble("lectern-shop-finder.model-render-distance", 24);
+        lectern_hologram_enabled = config.getBoolean("lectern-shop-finder.hologram", true);
+        lectern_hologram_text = config.getString("lectern-shop-finder.hologram-text", "&e&l%owner%");
         lectern_manage_admins_enabled = config.getBoolean("lectern-shop-finder.manage-admins", true);
 
         shop_expiry_enabled = config.getBoolean("shop-expiry.enabled", false);

@@ -101,6 +101,19 @@ public final class EzChestShop extends JavaPlugin {
             me.deadlight.ezchestshop.utils.LecternModel.startRenderer();
         }
 
+        // Floating owner-name hologram above lecterns holding a signed book.
+        if (me.deadlight.ezchestshop.utils.LecternHologram.isEnabled()) {
+            me.deadlight.ezchestshop.utils.LecternHologram.start();
+            // Catch lecterns in chunks already loaded (e.g. after /reload).
+            getServer().getScheduler().runTaskLater(this, () -> {
+                for (org.bukkit.World world : getServer().getWorlds()) {
+                    for (org.bukkit.Chunk chunk : world.getLoadedChunks()) {
+                        me.deadlight.ezchestshop.utils.LecternHologram.scanChunk(chunk);
+                    }
+                }
+            }, 60L);
+        }
+
         // load database
         if (Config.database_type != null) {
             Utils.recognizeDatabase();
@@ -328,6 +341,7 @@ public final class EzChestShop extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new PlayerTransactionListener(), this);
         getServer().getPluginManager().registerEvents(new ChatListener(), this);
         getServer().getPluginManager().registerEvents(new me.deadlight.ezchestshop.listeners.ChatInputListener(), this);
+        getServer().getPluginManager().registerEvents(new me.deadlight.ezchestshop.listeners.LecternHologramListener(), this);
         getServer().getPluginManager().registerEvents(new BlockPistonExtendListener(), this);
         getServer().getPluginManager().registerEvents(new CommandCheckProfits(), this);
         getServer().getPluginManager().registerEvents(new UpdateChecker(), this);
@@ -384,6 +398,10 @@ public final class EzChestShop extends JavaPlugin {
         // Plugin shutdown logic
         try {
             me.deadlight.ezchestshop.utils.LecternModel.despawnAll();
+        } catch (Throwable ignored) {
+        }
+        try {
+            me.deadlight.ezchestshop.utils.LecternHologram.stop();
         } catch (Throwable ignored) {
         }
         if(scheduler != null)

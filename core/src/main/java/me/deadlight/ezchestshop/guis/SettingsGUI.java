@@ -24,6 +24,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -557,33 +558,51 @@ public class SettingsGUI {
      public static void openCustomMessageEditor(Player player, Location location) {
          player.closeInventory();
          player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
-         SignMenuFactory signMenuFactory = new SignMenuFactory(EzChestShop.getPlugin());
-         SignMenuFactory.Menu menu = signMenuFactory.newMenu(lm.hologramMessageSingGUI(player, location))
-                 .reopenIfFail(false).response((thatplayer, strings) -> {
-                     try {
-                         // Run checks here if allowed
-                         EzChestShop.getScheduler().scheduleSyncDelayedTask(() -> {
-                                     int lines = Config.settings_hologram_message_line_count_default;
-                                     if (Config.permission_hologram_message_line_count) {
-                                         int maxShops = Utils.getMaxPermission(player, "ecs.shops.hologram.messages.lines.");
-                                         maxShops = maxShops == -1 ? 4 : maxShops == 0 ? 1 : maxShops;
-                                         lines = maxShops;
-                                     }
-                                     List<String> messages = Arrays.asList(strings).subList(0, lines).stream()
-                                             .filter(s -> !s.trim().equals("")).collect(Collectors.toList());
-                                     // Save data!
-                                     ShopContainer.getShopSettings(location)
-                                             .setCustomMessages(messages);
-                                     ShopHologram.getHologram(location, player).setCustomHologramMessage(messages);
 
-                                 });
+         // How many lines this player is allowed to set.
+         int maxLines = Config.settings_hologram_message_line_count_default;
+         if (Config.permission_hologram_message_line_count) {
+             int perm = Utils.getMaxPermission(player, "ecs.shops.hologram.messages.lines.");
+             maxLines = perm == -1 ? 4 : perm == 0 ? 1 : perm;
+         }
 
-                     } catch (Exception e) {
-                         return false;
-                     }
-                     return true;
-                 });
-         menu.open(player);
+         // The old fake-sign editor broke on newer versions; collect the lines from
+         // chat instead, one per message. 'done' finishes early, 'cancel' aborts.
+         player.sendMessage(Utils.colorify("&eType your hologram message &7(up to &f" + maxLines
+                 + " &7line" + (maxLines == 1 ? "" : "s") + ", one per message)&e."));
+         collectHologramLines(player, location, maxLines, new ArrayList<>());
+     }
+
+     /** Recursively collect hologram message lines from chat until full / 'done'. */
+     private static void collectHologramLines(Player player, Location location, int maxLines, List<String> collected) {
+         String prompt = "&7Line &f" + (collected.size() + 1) + "&7/&f" + maxLines
+                 + "&7 (or &fdone&7 to finish):";
+         ChatInput.request(player, prompt, input -> {
+             if (input.equalsIgnoreCase("done")) {
+                 saveHologramMessage(player, location, collected);
+                 return;
+             }
+             if (!input.trim().isEmpty()) collected.add(input);
+             if (collected.size() >= maxLines) {
+                 saveHologramMessage(player, location, collected);
+             } else {
+                 collectHologramLines(player, location, maxLines, collected);
+             }
+         });
+     }
+
+     private static void saveHologramMessage(Player player, Location location, List<String> messages) {
+         List<String> cleaned = messages.stream()
+                 .filter(s -> s != null && !s.trim().isEmpty())
+                 .collect(Collectors.toList());
+         if (!ShopContainer.isShop(location)) {
+             player.sendMessage(lm.chestShopProblem());
+             return;
+         }
+         ShopContainer.getShopSettings(location).setCustomMessages(cleaned);
+         ShopHologram.getHologram(location, player).setCustomHologramMessage(cleaned);
+         player.sendMessage(Utils.colorify("&aHologram message updated (&f" + cleaned.size() + " &aline"
+                 + (cleaned.size() == 1 ? "" : "s") + ")."));
      }
 
 

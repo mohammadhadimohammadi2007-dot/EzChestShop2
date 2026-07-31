@@ -39,9 +39,14 @@ import java.util.UUID;
 public class ShopListingActionGUI {
 
     private static final int ROWS = 3;
+    // Remote-buy layout: buy | warp | teleport
     private static final int SLOT_BUY = 11;
     private static final int SLOT_WARP = 13;
     private static final int SLOT_TP = 15;
+    // No-remote-buy layout: info | teleport (centred) | warp
+    private static final int SLOT_INFO = 11;
+    private static final int SLOT_INFO_TP = 13;
+    private static final int SLOT_INFO_WARP = 15;
     private static final int SLOT_BACK = 22;
 
     public void open(Player player, Location shopLoc) {
@@ -85,12 +90,30 @@ public class ShopListingActionGUI {
                 event.setCancelled(true);
                 new TransactionAmountGUI().open(player, shopLoc, true, true, 1);
             }));
+        } else {
+            // Remote buying is off: no buy button. Show a non-clickable info card
+            // in its place and centre the teleport button, so the menu reads as a
+            // "find & travel" screen rather than a broken buy screen.
+            List<String> infoLore = new ArrayList<>(Arrays.asList(
+                    GuiHelper.color(GuiHelper.C_MUTED + GuiHelper.smallCaps("Seller") + ": &f" + ownerName),
+                    GuiHelper.color(GuiHelper.C_PRICE + GuiHelper.smallCaps("Price") + ": &f" + Utils.formatNumber(TaxManager.displayBuyPrice(basePrice), Utils.FormatType.GUI)
+                            + " " + Config.currency + " &7" + GuiHelper.smallCaps("each")),
+                    "",
+                    GuiHelper.color(GuiHelper.C_INFO + GuiHelper.smallCaps("Teleport to the shop to buy at the chest."))
+            ));
+            gui.setItem(SLOT_INFO, new GuiItem(GuiHelper.withLore(shopItem.clone(), infoLore), e -> e.setCancelled(true)));
         }
+
+        // The teleport/warp positions depend on whether the buy button is present,
+        // so the two modes have a visibly different arrangement.
+        boolean remoteBuyLayout = remoteBuy;
+        int tpSlot = remoteBuyLayout ? SLOT_TP : SLOT_INFO_TP;
+        int warpSlot = remoteBuyLayout ? SLOT_WARP : SLOT_INFO_WARP;
 
         // --- Warp badge -------------------------------------------------------
         PlayerWarpsHook.WarpRef warp = PlayerWarpsHook.findWarpFor(shopLoc, shop.getOwnerID());
         if (warp != null && ShopSystemConfig.warpShowInGui) {
-            gui.setItem(SLOT_WARP, new GuiItem(warpIcon(warp), e -> e.setCancelled(true)));
+            gui.setItem(warpSlot, new GuiItem(warpIcon(warp), e -> e.setCancelled(true)));
         }
 
         // --- Teleport button ---
@@ -113,7 +136,7 @@ public class ShopListingActionGUI {
             }
             ItemStack tpIcon = GuiHelper.withLore(GuiHelper.namedItem(Material.ENDER_PEARL,
                     GuiHelper.color(GuiHelper.C_INFO + "&l" + GuiHelper.smallCaps(toWarp ? "Teleport to warp" : "Teleport to shop"))), tpLore);
-            gui.setItem(SLOT_TP, new GuiItem(tpIcon, event -> {
+            gui.setItem(tpSlot, new GuiItem(tpIcon, event -> {
                 event.setCancelled(true);
                 teleport(player, shopLoc);
             }));

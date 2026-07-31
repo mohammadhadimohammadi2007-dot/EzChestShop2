@@ -229,6 +229,12 @@ lectern-shop-finder:
   # Colored glow around the lectern block (uses a glowing block-display, 1.19.4+).
   # The owner picks the color from the admin panel.
   glow: true
+  # Floating name above a lectern that holds a signed book: shows the name the
+  # book is titled with (the shop owner). Only appears when that owner has shops
+  # in range. Uses a per-player packet hologram (no real entity), works on all
+  # versions. Set false to turn it off. %owner% = the book title / owner name.
+  hologram: true
+  hologram-text: "&e&l%owner%"
 
 # Inactive shop expiry: if a shop owner stays offline longer than their allowed
 # number of days, their shops are turned back into plain chests (contents kept)
