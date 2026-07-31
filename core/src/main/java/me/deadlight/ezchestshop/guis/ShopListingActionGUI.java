@@ -69,20 +69,23 @@ public class ShopListingActionGUI {
         GuiItem border = new GuiItem(GuiHelper.namedItem(ShopSystemConfig.menuBorder, " "), e -> e.setCancelled(true));
         gui.getFiller().fill(border);
 
-        // --- Buy button ---
-        List<String> buyLore = new ArrayList<>(Arrays.asList(
-                GuiHelper.color(GuiHelper.C_MUTED + GuiHelper.smallCaps("Seller") + ": &f" + ownerName),
-                GuiHelper.color(GuiHelper.C_PRICE + GuiHelper.smallCaps("Price") + ": &f" + Utils.formatNumber(TaxManager.displayBuyPrice(basePrice), Utils.FormatType.GUI)
-                        + " " + Config.currency + " &7" + GuiHelper.smallCaps("each")),
-                GuiHelper.color(GuiHelper.C_MUTED + GuiHelper.smallCaps("Remote fee") + ": &f" + feeDescription()),
-                "",
-                GuiHelper.color(GuiHelper.C_BUY + "▸ " + GuiHelper.smallCaps("Click to choose an amount to buy"))
-        ));
-        ItemStack buyIcon = GuiHelper.withLore(shopItem.clone(), buyLore);
-        gui.setItem(SLOT_BUY, new GuiItem(buyIcon, event -> {
-            event.setCancelled(true);
-            new TransactionAmountGUI().open(player, shopLoc, true, true, 1);
-        }));
+        // --- Buy button (only when remote buying is enabled and permitted) ---
+        boolean remoteBuy = ShopSystemConfig.remoteBuyEnabled && player.hasPermission("ecs.shop.remotebuy");
+        if (remoteBuy) {
+            List<String> buyLore = new ArrayList<>(Arrays.asList(
+                    GuiHelper.color(GuiHelper.C_MUTED + GuiHelper.smallCaps("Seller") + ": &f" + ownerName),
+                    GuiHelper.color(GuiHelper.C_PRICE + GuiHelper.smallCaps("Price") + ": &f" + Utils.formatNumber(TaxManager.displayBuyPrice(basePrice), Utils.FormatType.GUI)
+                            + " " + Config.currency + " &7" + GuiHelper.smallCaps("each")),
+                    GuiHelper.color(GuiHelper.C_MUTED + GuiHelper.smallCaps("Remote fee") + ": &f" + feeDescription()),
+                    "",
+                    GuiHelper.color(GuiHelper.C_BUY + "▸ " + GuiHelper.smallCaps("Click to choose an amount to buy"))
+            ));
+            ItemStack buyIcon = GuiHelper.withLore(shopItem.clone(), buyLore);
+            gui.setItem(SLOT_BUY, new GuiItem(buyIcon, event -> {
+                event.setCancelled(true);
+                new TransactionAmountGUI().open(player, shopLoc, true, true, 1);
+            }));
+        }
 
         // --- Warp badge -------------------------------------------------------
         PlayerWarpsHook.WarpRef warp = PlayerWarpsHook.findWarpFor(shopLoc, shop.getOwnerID());

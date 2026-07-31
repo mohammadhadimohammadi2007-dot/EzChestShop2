@@ -20,8 +20,12 @@ title: "#FFD24A&lꜱʜᴏᴘ"
 rows: 6
 border-material: YELLOW_STAINED_GLASS_PANE
 
-# Fee charged for buying remotely (from the /shop menu instead of at the chest).
+# Remote purchase = buying straight from the /shop menu without walking to the
+# chest. Set enabled: false to DISABLE remote buying entirely — players then use
+# /shop only to find and teleport to shops, and buy at the chest. (Per-player
+# control is also possible with the ecs.shop.remotebuy permission.)
 remote-purchase:
+  enabled: true
   # "percent" = fee is a percentage of the item price.
   # "flat"    = a fixed amount added per purchase.
   fee-mode: percent

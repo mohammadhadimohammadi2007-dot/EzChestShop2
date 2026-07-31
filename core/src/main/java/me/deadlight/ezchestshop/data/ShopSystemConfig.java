@@ -37,7 +37,8 @@ public class ShopSystemConfig {
     public static int menuRows;
     public static Material menuBorder;
 
-    // Remote purchase fee
+    // Remote purchase (buying from the /shop menu without walking to the chest)
+    public static boolean remoteBuyEnabled;
     public static String feeMode;      // "percent" or "flat"
     public static double feePercent;
     public static double feeFlat;
@@ -207,6 +208,7 @@ public class ShopSystemConfig {
         menuRows = clampRows(main.getInt("rows", 6));
         menuBorder = material(main.getString("border-material", "YELLOW_STAINED_GLASS_PANE"), Material.YELLOW_STAINED_GLASS_PANE);
 
+        remoteBuyEnabled = main.getBoolean("remote-purchase.enabled", true);
         feeMode = main.getString("remote-purchase.fee-mode", "percent");
         feePercent = main.getDouble("remote-purchase.fee-percent", 5.0);
         feeFlat = main.getDouble("remote-purchase.fee-flat", 10.0);
