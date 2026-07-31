@@ -39,14 +39,8 @@ import java.util.UUID;
 public class ShopListingActionGUI {
 
     private static final int ROWS = 3;
-    // Remote-buy layout: buy | warp | teleport
-    private static final int SLOT_BUY = 11;
-    private static final int SLOT_WARP = 13;
-    private static final int SLOT_TP = 15;
-    // No-remote-buy layout: info | teleport (centred) | warp
-    private static final int SLOT_INFO = 11;
-    private static final int SLOT_INFO_TP = 13;
-    private static final int SLOT_INFO_WARP = 15;
+    // Action buttons are laid out dynamically (see centeredSlots); only the close
+    // button has a fixed home (centre of the bottom row).
     private static final int SLOT_BACK = 22;
 
     public void open(Player player, Location shopLoc) {
@@ -74,8 +68,20 @@ public class ShopListingActionGUI {
         GuiItem border = new GuiItem(GuiHelper.namedItem(ShopSystemConfig.menuBorder, " "), e -> e.setCancelled(true));
         gui.getFiller().fill(border);
 
-        // --- Buy button (only when remote buying is enabled and permitted) ---
         boolean remoteBuy = ShopSystemConfig.remoteBuyEnabled && player.hasPermission("ecs.shop.remotebuy");
+        // Resolve the linked warp up front (badge + teleport lore both need it).
+        PlayerWarpsHook.WarpRef warp = PlayerWarpsHook.findWarpFor(shopLoc, shop.getOwnerID());
+        boolean showWarp = warp != null && ShopSystemConfig.warpShowInGui;
+        boolean showTeleport = ShopSystemConfig.teleportEnabled;
+        // The info card only fills in when there is neither a buy button nor a
+        // teleport button, so the menu still has content; when either exists it
+        // would just be clutter.
+        boolean showInfo = !remoteBuy && !showTeleport;
+
+        // Collect whatever buttons apply, then lay them out centred + symmetric so
+        // every combination looks intentional instead of lopsided.
+        List<GuiItem> row = new ArrayList<>();
+
         if (remoteBuy) {
             List<String> buyLore = new ArrayList<>(Arrays.asList(
                     GuiHelper.color(GuiHelper.C_MUTED + GuiHelper.smallCaps("Seller") + ": &f" + ownerName),
@@ -86,38 +92,28 @@ public class ShopListingActionGUI {
                     GuiHelper.color(GuiHelper.C_BUY + "▸ " + GuiHelper.smallCaps("Click to choose an amount to buy"))
             ));
             ItemStack buyIcon = GuiHelper.withLore(shopItem.clone(), buyLore);
-            gui.setItem(SLOT_BUY, new GuiItem(buyIcon, event -> {
+            row.add(new GuiItem(buyIcon, event -> {
                 event.setCancelled(true);
                 new TransactionAmountGUI().open(player, shopLoc, true, true, 1);
             }));
-        } else {
-            // Remote buying is off: no buy button. Show a non-clickable info card
-            // in its place and centre the teleport button, so the menu reads as a
-            // "find & travel" screen rather than a broken buy screen.
+        }
+
+        if (showInfo) {
             List<String> infoLore = new ArrayList<>(Arrays.asList(
                     GuiHelper.color(GuiHelper.C_MUTED + GuiHelper.smallCaps("Seller") + ": &f" + ownerName),
                     GuiHelper.color(GuiHelper.C_PRICE + GuiHelper.smallCaps("Price") + ": &f" + Utils.formatNumber(TaxManager.displayBuyPrice(basePrice), Utils.FormatType.GUI)
                             + " " + Config.currency + " &7" + GuiHelper.smallCaps("each")),
                     "",
-                    GuiHelper.color(GuiHelper.C_INFO + GuiHelper.smallCaps("Teleport to the shop to buy at the chest."))
+                    GuiHelper.color(GuiHelper.C_INFO + GuiHelper.smallCaps("Visit this shop in person to buy."))
             ));
-            gui.setItem(SLOT_INFO, new GuiItem(GuiHelper.withLore(shopItem.clone(), infoLore), e -> e.setCancelled(true)));
+            row.add(new GuiItem(GuiHelper.withLore(shopItem.clone(), infoLore), e -> e.setCancelled(true)));
         }
 
-        // The teleport/warp positions depend on whether the buy button is present,
-        // so the two modes have a visibly different arrangement.
-        boolean remoteBuyLayout = remoteBuy;
-        int tpSlot = remoteBuyLayout ? SLOT_TP : SLOT_INFO_TP;
-        int warpSlot = remoteBuyLayout ? SLOT_WARP : SLOT_INFO_WARP;
-
-        // --- Warp badge -------------------------------------------------------
-        PlayerWarpsHook.WarpRef warp = PlayerWarpsHook.findWarpFor(shopLoc, shop.getOwnerID());
-        if (warp != null && ShopSystemConfig.warpShowInGui) {
-            gui.setItem(warpSlot, new GuiItem(warpIcon(warp), e -> e.setCancelled(true)));
+        if (showWarp) {
+            row.add(new GuiItem(warpIcon(warp), e -> e.setCancelled(true)));
         }
 
-        // --- Teleport button ---
-        if (ShopSystemConfig.teleportEnabled) {
+        if (showTeleport) {
             List<String> tpLore = new ArrayList<>();
             boolean toWarp = warp != null && ShopSystemConfig.warpTeleportToWarp;
             tpLore.add(GuiHelper.color(GuiHelper.C_MUTED + GuiHelper.smallCaps(toWarp
@@ -136,10 +132,15 @@ public class ShopListingActionGUI {
             }
             ItemStack tpIcon = GuiHelper.withLore(GuiHelper.namedItem(Material.ENDER_PEARL,
                     GuiHelper.color(GuiHelper.C_INFO + "&l" + GuiHelper.smallCaps(toWarp ? "Teleport to warp" : "Teleport to shop"))), tpLore);
-            gui.setItem(tpSlot, new GuiItem(tpIcon, event -> {
+            row.add(new GuiItem(tpIcon, event -> {
                 event.setCancelled(true);
                 teleport(player, shopLoc);
             }));
+        }
+
+        int[] slots = centeredSlots(row.size());
+        for (int i = 0; i < row.size(); i++) {
+            gui.setItem(slots[i], row.get(i));
         }
 
         gui.setItem(SLOT_BACK, new GuiItem(GuiHelper.namedItem(Material.BARRIER, GuiHelper.color(GuiHelper.C_DANGER + "&l✖ " + GuiHelper.smallCaps("Close"))), e -> {
@@ -148,6 +149,21 @@ public class ShopListingActionGUI {
         }));
 
         gui.open(player);
+    }
+
+    /**
+     * Slots for {@code n} buttons centred on the middle row (slots 9..17) of a
+     * 3-row menu, spaced two apart and symmetric around the centre (slot 13):
+     * 1 → [13], 2 → [12,14], 3 → [11,13,15].
+     */
+    private static int[] centeredSlots(int n) {
+        int[] slots = new int[Math.max(0, n)];
+        if (n <= 0) return slots;
+        int startCol = Math.max(0, 4 - (n - 1)); // centre col is 4; spacing 2
+        for (int i = 0; i < n; i++) {
+            slots[i] = 9 + Math.min(8, startCol + i * 2);
+        }
+        return slots;
     }
 
     private String feeDescription() {
