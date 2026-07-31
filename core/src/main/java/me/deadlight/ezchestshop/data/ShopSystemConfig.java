@@ -36,6 +36,8 @@ public class ShopSystemConfig {
     public static String menuTitle;
     public static int menuRows;
     public static Material menuBorder;
+    /** Keep the buy/sell amount menu open after a purchase (remote + server shops). */
+    public static boolean keepMenuOpenAfterPurchase;
 
     // Remote purchase (buying from the /shop menu without walking to the chest)
     public static boolean remoteBuyEnabled;
@@ -207,6 +209,7 @@ public class ShopSystemConfig {
         menuTitle = color(main.getString("title", "&1Shop"));
         menuRows = clampRows(main.getInt("rows", 6));
         menuBorder = material(main.getString("border-material", "YELLOW_STAINED_GLASS_PANE"), Material.YELLOW_STAINED_GLASS_PANE);
+        keepMenuOpenAfterPurchase = main.getBoolean("keep-menu-open-after-purchase", true);
 
         remoteBuyEnabled = main.getBoolean("remote-purchase.enabled", true);
         feeMode = main.getString("remote-purchase.fee-mode", "percent");

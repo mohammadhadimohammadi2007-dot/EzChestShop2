@@ -20,6 +20,12 @@ title: "#FFD24A&lꜱʜᴏᴘ"
 rows: 6
 border-material: YELLOW_STAINED_GLASS_PANE
 
+# Keep the buy/sell amount menu open after a purchase, so a player can buy several
+# times in a row without it closing (it just refreshes stock/price/balance). Set
+# to false to close the menu after each purchase. Applies to remote /shop buying
+# and to the server shops (spawner / head shop).
+keep-menu-open-after-purchase: true
+
 # Remote purchase = buying straight from the /shop menu without walking to the
 # chest. Set enabled: false to DISABLE remote buying entirely — players then use
 # /shop only to find and teleport to shops, and buy at the chest. (Per-player

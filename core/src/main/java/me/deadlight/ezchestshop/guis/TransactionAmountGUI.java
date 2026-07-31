@@ -107,9 +107,14 @@ public class TransactionAmountGUI {
                                 + Utils.formatNumber(total, Utils.FormatType.GUI) + " " + Config.currency)),
                 e -> {
                     e.setCancelled(true);
-                    player.closeInventory();
                     if (isBuy) ShopTransactions.buy(player, shopLoc, amt, fee);
                     else ShopTransactions.sell(player, shopLoc, amt);
+                    // Optionally keep the menu open (refreshed) so the player can buy again.
+                    if (ShopSystemConfig.keepMenuOpenAfterPurchase && ShopContainer.isShop(shopLoc)) {
+                        open(player, shopLoc, isBuy, remoteFee, amt);
+                    } else {
+                        player.closeInventory();
+                    }
                 }));
 
         gui.setItem(SLOT_CANCEL, new GuiItem(

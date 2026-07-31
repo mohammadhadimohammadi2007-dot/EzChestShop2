@@ -87,9 +87,14 @@ public class ServerAmountGUI {
                                 + Utils.formatNumber(total, Utils.FormatType.GUI) + " " + Config.currency)),
                 e -> {
                     e.setCancelled(true);
-                    player.closeInventory();
                     if (isBuy) ServerShopService.buy(player, item, amt);
                     else ServerShopService.sell(player, item, amt);
+                    // Optionally keep the menu open (refreshed) for repeat purchases.
+                    if (ShopSystemConfig.keepMenuOpenAfterPurchase) {
+                        open(player, categoryId, itemId, isBuy, amt);
+                    } else {
+                        player.closeInventory();
+                    }
                 }));
 
         gui.setItem(SLOT_CANCEL, new GuiItem(
